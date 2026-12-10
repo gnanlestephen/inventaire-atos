@@ -6,6 +6,7 @@
 node_modules/
 .env
 
-# Outils de l'éditeur
+# Outils de l'éditeur et liens de déploiement local
 .freebuff/
+.vercel/
 .cloud-attachments/

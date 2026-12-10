@@ -60,14 +60,29 @@ Le serveur lit `PORT` fourni par Render. Le contrôle de santé est `GET /health
 
 ## 2. Vercel — interface publique (facultatif)
 
-1. **Add New → Project**, choisir le même dépôt.
-2. Framework : **Other**. Pas de commande de build. Répertoire de sortie : `public`.
-3. Dans `vercel.json`, remplacer `https://inventaire-api.onrender.com` par l'URL réelle du
-   service Render (deux `rewrites` : `/api/:path*` et `/health`). Le fichier `/login` est
-   aussi réécrit vers `/login.html`.
+La configuration Vercel est dans `public/vercel.json` : c'est le dossier `public/` qui est
+déployé comme racine du projet. Il n'y a pas de commande de build.
+
+1. **Add New → Project**, choisir le même dépôt GitHub.
+2. Framework : **Other**. Pas de commande de build. **Root Directory** : `public`.
+3. Dans `public/vercel.json`, remplacer `https://inventaire-api.onrender.com` par l'URL
+   réelle du service Render (deux `rewrites` : `/api/:path*` et `/health`). Le chemin
+   `/login` est réécrit vers `/login.html`.
 4. Déployer, puis ajouter le domaine Vercel dans `TRUSTED_ORIGINS` côté Render
    (ex. `https://inventaire-atos.vercel.app`) et redéployer Render.
 5. Ouvrir le domaine Vercel : la connexion et les données passent par Render.
+
+Déploiement par ligne de commande (session Vercel ouverte) :
+
+```bash
+npx vercel deploy public --prod --yes -p inventaire-atos --create-if-missing
+```
+
+État actuel : le projet `inventaire-atos` est déployé sur https://inventaire-atos.vercel.app.
+Les pages statiques répondent (`/`, `/login`) mais l'API n'est pas encore en ligne :
+`/health` et `/api/v1/*` renvoient la réponse d'un autre service à l'adresse
+`inventaire-api.onrender.com`. La connexion ne marche donc pas avant l'étape 1 (Render),
+puis la mise à jour de l'URL dans `public/vercel.json` et un nouveau déploiement.
 
 Pourquoi `TRUSTED_ORIGINS` : l'API refuse toute écriture dont l'en-tête `origin` ne
 correspond pas à l'hôte. Derrière le proxy Vercel, l'origine est le domaine Vercel ; cette

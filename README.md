@@ -137,8 +137,10 @@ des données complémentaires sur cette même base. Les quantités, dates et mou
 
 Le serveur sert l'interface et l'API ; la base SQLite a besoin d'un disque persistant.
 Cible : **Render** pour l'application et la base, **Vercel** en façade publique facultative.
-Les fichiers `render.yaml` et `vercel.json` sont prêts ; le mode pas à pas est dans
-[`docs/deployment/DEPLOIEMENT.md`](docs/deployment/DEPLOIEMENT.md).
+Les fichiers `render.yaml` et `public/vercel.json` sont prêts ; le mode pas à pas est dans
+[`docs/deployment/DEPLOIEMENT.md`](docs/deployment/DEPLOIEMENT.md). Le dépôt GitHub privé
+est `gnanlestephen/inventaire-atos`. L'interface est déployée sur
+https://inventaire-atos.vercel.app ; l'API Render reste à créer.
 
 | Variable | Rôle |
 | --- | --- |
