@@ -1,0 +1,72 @@
+{
+  "checkedAt": "2026-12-10T09:32:23.042Z",
+  "viewport": "390x844",
+  "pages": [
+    {
+      "page": "dashboard",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "spill": []
+    },
+    {
+      "page": "equipements (tap carte 1)",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "spill": []
+    },
+    {
+      "page": "non-localises",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "spill": []
+    },
+    {
+      "page": "kits",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "spill": []
+    },
+    {
+      "page": "categories",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "spill": []
+    },
+    {
+      "page": "consommables",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "spill": []
+    },
+    {
+      "page": "modeles",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "spill": []
+    }
+  ],
+  "errors": [],
+  "menu": {
+    "menuBtnVisible": true,
+    "open": 246,
+    "scrimVisible": true
+  },
+  "kpis": [
+    {
+      "label": "Équipements",
+      "href": "#/equipments"
+    },
+    {
+      "label": "En stock",
+      "href": "#/equipments?statut_gestion=DISPONIBLE"
+    },
+    {
+      "label": "Défectueux",
+      "href": "#/equipments?defectueux=1"
+    },
+    {
+      "label": "Kits à compléter",
+      "href": "#/kits"
+    }
+  ]
+}

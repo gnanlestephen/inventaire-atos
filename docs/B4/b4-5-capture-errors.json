@@ -1,0 +1,9 @@
+{
+  "errors": [
+    {
+      "screen": "dashboard",
+      "type": "assert",
+      "text": "Cartes de tableau de bord non cliquables ou sans destination"
+    }
+  ]
+}

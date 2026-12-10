@@ -1,0 +1,34 @@
+{
+  "name": "@atos/inventaire",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Inventaire des objets avec journal des mises à jour et bot de récap.",
+  "type": "module",
+  "scripts": {
+    "dev": "node --disable-warning=ExperimentalWarning src/backend/server.mjs",
+    "start": "node --disable-warning=ExperimentalWarning src/backend/server.mjs",
+    "test:b4": "node --disable-warning=ExperimentalWarning scripts/test-b4.mjs",
+    "test:b4-5": "node --disable-warning=ExperimentalWarning scripts/test-b4-5.mjs",
+    "seed": "node --disable-warning=ExperimentalWarning scripts/seed.mjs",
+    "test": "node --disable-warning=ExperimentalWarning scripts/test.mjs && node --disable-warning=ExperimentalWarning scripts/test-api.mjs",
+    "test:api": "node --disable-warning=ExperimentalWarning scripts/test-api.mjs",
+    "test:security": "node --disable-warning=ExperimentalWarning scripts/test-security.mjs",
+    "test:b3": "node --disable-warning=ExperimentalWarning scripts/test-b3-1.mjs",
+    "test:b3-2": "node --disable-warning=ExperimentalWarning scripts/test-b3-2.mjs",
+    "test:b3-3": "node --disable-warning=ExperimentalWarning scripts/test-b3-3.mjs",
+    "test:b3-4": "node --disable-warning=ExperimentalWarning scripts/test-b3-4.mjs",
+    "test:b3-5": "node --disable-warning=ExperimentalWarning scripts/test-b3-5.mjs",
+    "test:b3-5-1": "node --disable-warning=ExperimentalWarning scripts/test-b3-5-1.mjs",
+    "test:b3-5-mp": "node --disable-warning=ExperimentalWarning scripts/test-b3-5-multiprocess.mjs",
+    "test:b3-6": "node --disable-warning=ExperimentalWarning scripts/test-b3-6.mjs",
+    "check:delete": "node --disable-warning=ExperimentalWarning scripts/check-delete-equipment.mjs",
+    "db:up": "docker compose up -d",
+    "migrate:pg": "node --disable-warning=ExperimentalWarning scripts/migrate-pg.mjs"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
+}

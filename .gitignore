@@ -1,0 +1,11 @@
+# Base SQLite locale et journaux d'exécution
+.data/
+*.log
+
+# Dépendances et configuration locale
+node_modules/
+.env
+
+# Outils de l'éditeur
+.freebuff/
+.cloud-attachments/

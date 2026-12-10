@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/login", "destination": "/login.html" },
+    { "source": "/health", "destination": "https://inventaire-api.onrender.com/health" },
+    { "source": "/api/:path*", "destination": "https://inventaire-api.onrender.com/api/:path*" }
+  ]
+}

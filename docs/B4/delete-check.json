@@ -1,0 +1,38 @@
+{
+  "checkedAt": "2026-12-10T14:44:13.759Z",
+  "steps": [
+    {
+      "step": "login-api",
+      "status": 200
+    },
+    {
+      "step": "creation",
+      "id": 28,
+      "serial": "CHECK-DEL-1796913855297",
+      "status": 201
+    },
+    {
+      "step": "login-navigateur",
+      "ok": true
+    },
+    {
+      "step": "bouton",
+      "label": "Supprimer"
+    },
+    {
+      "step": "confirmation",
+      "message": "L'équipement EQUIPMENT-2026-000028 sera effacé de la base. Cette action est définitive."
+    },
+    {
+      "step": "retour-liste",
+      "hash": "#/equipments",
+      "toast": "Équipement supprimé."
+    },
+    {
+      "step": "relecture-api",
+      "status": 404
+    }
+  ],
+  "errors": [],
+  "failure": null
+}

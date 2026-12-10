@@ -1,0 +1,60 @@
+{
+  "checkedAt": "2026-12-10T09:50:21.714Z",
+  "kpis": [
+    {
+      "label": "Équipements",
+      "href": "#/equipments",
+      "value": "27"
+    },
+    {
+      "label": "En stock",
+      "href": "#/equipments?statut_gestion=DISPONIBLE",
+      "value": "10"
+    },
+    {
+      "label": "Défectueux",
+      "href": "#/equipments?defectueux=1",
+      "value": "0"
+    },
+    {
+      "label": "Kits à compléter",
+      "href": "#/kits",
+      "value": "1"
+    }
+  ],
+  "clicks": [
+    {
+      "label": "Équipements",
+      "href": "#/equipments",
+      "route": "equipments",
+      "hash": "#/equipments",
+      "hasContent": true
+    },
+    {
+      "label": "En stock",
+      "href": "#/equipments?statut_gestion=DISPONIBLE",
+      "route": "equipments",
+      "hash": "#/equipments?statut_gestion=DISPONIBLE",
+      "hasContent": true,
+      "hasError": false
+    },
+    {
+      "label": "Défectueux",
+      "href": "#/equipments?defectueux=1",
+      "route": "equipments",
+      "hash": "#/equipments?defectueux=1",
+      "hasContent": true,
+      "hasError": false
+    },
+    {
+      "label": "Kits à compléter",
+      "href": "#/kits",
+      "route": "kits",
+      "hash": "#/kits",
+      "hasContent": true,
+      "hasError": false
+    }
+  ],
+  "errors": [],
+  "detail": "{\"hash\":\"#/equipments/27\",\"text\":\"RÉFÉRENCE\\nEQUIPMENT-2026-000027\\nCATÉGORIE\\nOnduleur\\nMARQUE / MODÈLE\\n—\\nNUMÉRO DE SÉRIE\\n—\\nPROCESSEUR\\n—\\nMÉMOIRE (RAM)\\n—\\nSTOCKAGE\\n—\\nPORTS USB\\n—\\nÉTAT PHYSIQUE\\nBon\\nPRÉSENCE\\nPrésent\\nSTATUT DE GESTION\\nDisponible\\nEMPLACEMENT\\nAgence Kara\\nKIT COURANT\\n—\\nCRÉÉ LE\\n09/12/2026\\nMIS À JOUR\\n09/12/2026 14:53\\nMouvements d'actif\\n3\\nRéception TERMINE\\n09/12/2026 14:53\\nRéception\\nTransfert EN_TRANSIT\\n09/12/2026 14:53\\nDépart p\"}"
+}

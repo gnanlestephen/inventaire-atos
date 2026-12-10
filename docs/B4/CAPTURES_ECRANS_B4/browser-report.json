@@ -1,0 +1,135 @@
+{
+  "base": "http://127.0.0.1:3210",
+  "chrome": "Chrome/158.0.8127.108",
+  "generated_at": "2026-12-09T12:18:58.701Z",
+  "screens": [
+    {
+      "name": "01-connexion",
+      "title": "Connexion — ATOS INVENTORY",
+      "chars": 0
+    },
+    {
+      "name": "02-tableau-de-bord",
+      "title": "Tableau de bord",
+      "chars": 160
+    },
+    {
+      "name": "03-equipements-liste",
+      "title": "Équipements",
+      "chars": 160
+    },
+    {
+      "name": "04-equipement-fiche",
+      "title": "Switch Cisco 24 ports",
+      "chars": 160
+    },
+    {
+      "name": "05-kits-liste",
+      "title": "Kits",
+      "chars": 160
+    },
+    {
+      "name": "06-kit-fiche",
+      "title": "Kit intervention Kara",
+      "chars": 160
+    },
+    {
+      "name": "07-affectations",
+      "title": "Affectations",
+      "chars": 160
+    },
+    {
+      "name": "08-manifeste-reception",
+      "title": "Manifeste MANIFEST-2026-000001",
+      "chars": 160
+    },
+    {
+      "name": "09-manifeste-brouillon",
+      "title": "Manifeste MANIFEST-2026-000002",
+      "chars": 160
+    },
+    {
+      "name": "10-retour-ouvert",
+      "title": "Retour RETURN-2026-000001",
+      "chars": 160
+    },
+    {
+      "name": "11-maintenance-verifiee",
+      "title": "Maintenance MAINTENANCE-2026-000001",
+      "chars": 160
+    },
+    {
+      "name": "12-inventaire",
+      "title": "Inventaire INVENTORY-2026-000001",
+      "chars": 160
+    },
+    {
+      "name": "13-consommables",
+      "title": "Consommables",
+      "chars": 160
+    },
+    {
+      "name": "14-consommable-fiche",
+      "title": "Toner noir HP 26A",
+      "chars": 160
+    },
+    {
+      "name": "15-rapports",
+      "title": "Rapports & exports",
+      "chars": 160
+    },
+    {
+      "name": "16-rapport-parc",
+      "title": "Parc informatique",
+      "chars": 160
+    },
+    {
+      "name": "17-equipes",
+      "title": "Équipes & membres",
+      "chars": 160
+    },
+    {
+      "name": "18-categories",
+      "title": "Catégories & emplacements",
+      "chars": 160
+    },
+    {
+      "name": "19-utilisateurs",
+      "title": "Utilisateurs",
+      "chars": 160
+    },
+    {
+      "name": "20-audit",
+      "title": "Historique / audit",
+      "chars": 160
+    },
+    {
+      "name": "21-formulaire-creation-equipement",
+      "title": "Équipements",
+      "chars": 160
+    },
+    {
+      "name": "22-responsive-dashboard",
+      "title": "Tableau de bord (390×844)"
+    },
+    {
+      "name": "23-rapport-magasinier",
+      "title": "Parc informatique",
+      "chars": 160
+    },
+    {
+      "name": "24-acces-refuse-utilisateurs",
+      "title": "Accès refusé",
+      "chars": 81
+    }
+  ],
+  "errors": [],
+  "roleCheck": {
+    "hasUsers": false,
+    "hasAudit": false,
+    "hasConsumables": true,
+    "role": "Magasinier"
+  },
+  "exportButtonForMagasinier": false,
+  "accessDeniedShown": true
+}

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ATOS INVENTORY</title>
+    <meta name="description" content="ATOS INVENTORY — gestion du parc, des kits, des mouvements et des consommables." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css?v=b5.1" />
+  </head>
+  <body>
+    <div class="app" id="app">
+      <aside class="sidebar" id="sidebar" aria-label="Navigation principale">
+        <a class="brand" href="#/dashboard">
+          <span class="brand-mark">A</span>
+          <span class="brand-copy"><strong>ATOS INVENTORY</strong><span>Parc &amp; logistique</span></span>
+        </a>
+
+        <nav class="nav" id="nav"></nav>
+
+        <div class="sidebar-foot">
+          <div class="who">
+            <span class="avatar" id="userInitials">—</span>
+            <span class="who-meta">
+              <strong id="userName">—</strong>
+              <span id="userRole">—</span>
+            </span>
+            <button class="icon-btn" id="logoutBtn" type="button" title="Se déconnecter" aria-label="Se déconnecter">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="scrim" id="scrim" hidden></div>
+
+      <main class="main">
+        <header class="topbar">
+          <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Ouvrir le menu">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="head">
+            <h1 id="pageTitle">Tableau de bord</h1>
+            <p id="pageSub">Chargement…</p>
+          </div>
+          <div class="tools" id="pageActions"></div>
+        </header>
+
+        <div class="content" id="view" aria-live="polite">
+          <div class="loading-block"><span class="spinner" aria-hidden="true"></span> Chargement…</div>
+        </div>
+      </main>
+    </div>
+
+    <div class="toast-wrap" id="toastWrap" aria-live="assertive"></div>
+
+    <dialog class="modal" id="modal" aria-labelledby="modalTitle">
+      <div id="modalBody"></div>
+    </dialog>
+
+    <script type="module" src="/app.js?v=b5.1"></script>
+  </body>
+</html>

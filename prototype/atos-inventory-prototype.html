@@ -1,0 +1,2080 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ATOS INVENTORY</title>
+<style>
+  :root {
+    --navy: #0b2540;
+    --navy-soft: #17324f;
+    --accent: #0b6bcb;
+    --bg: #f6f8fa;
+    --card: #ffffff;
+    --ink: #17212f;
+    --muted: #6b7a8c;
+    --faint: #96a3b3;
+    --line: #e6eaef;
+    --ok: #1c8a52;
+    --warn: #a9701a;
+    --bad: #b4443d;
+    --radius: 10px;
+    --shadow: 0 1px 2px rgba(23,33,47,.04);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.55;
+    display: flex; min-height: 100vh; -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  button { font-family: inherit; }
+
+  /* ---------------- Barre latérale ---------------- */
+  .sidebar {
+    width: 252px; min-width: 252px; background: var(--navy); color: #cfdcea;
+    display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; z-index: 40;
+  }
+  .brand { padding: 22px 22px 18px; }
+  .brand strong { color: #fff; font-size: 14px; letter-spacing: .4px; display: block; }
+  .brand span { font-size: 11px; color: #8ba6c2; letter-spacing: .6px; text-transform: uppercase; }
+  .nav { flex: 1; overflow-y: auto; padding: 4px 12px 24px; }
+  .nav::-webkit-scrollbar { width: 6px; }
+  .nav::-webkit-scrollbar-thumb { background: #2a4666; border-radius: 6px; }
+  .group { margin-bottom: 6px; }
+  .group > button {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    background: none; border: 0; color: #9fb6cd; font-size: 11px; font-weight: 700;
+    letter-spacing: .8px; text-transform: uppercase; padding: 10px 10px; cursor: pointer;
+    border-radius: 8px;
+  }
+  .group > button:hover { color: #dbe8f4; background: rgba(255,255,255,.04); }
+  .group > button .chev { font-size: 9px; transition: transform .18s; color: #6f8bab; }
+  .group.open > button .chev { transform: rotate(90deg); }
+  .group-items { display: none; padding: 2px 0 6px; }
+  .group.open .group-items { display: block; }
+  .nav-item {
+    display: block; width: 100%; text-align: left; background: none; border: 0;
+    color: #c3d3e3; padding: 8px 12px; border-radius: 8px; cursor: pointer;
+    font-size: 13.3px; margin: 1px 0; transition: background .12s, color .12s;
+  }
+  .nav-item:hover { background: rgba(255,255,255,.06); color: #fff; }
+  .nav-item[aria-current="page"] { background: rgba(255,255,255,.1); color: #fff; font-weight: 600; }
+  .sidebar-foot { padding: 14px 22px; border-top: 1px solid rgba(255,255,255,.07); font-size: 11.5px; color: #7e97b1; }
+
+  /* ---------------- Zone principale ---------------- */
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar {
+    display: flex; align-items: center; gap: 18px; padding: 18px 34px;
+    background: #fff; border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; z-index: 30;
+  }
+  .hamburger { display: none; background: none; border: 0; font-size: 20px; color: var(--navy); cursor: pointer; }
+  .head { flex: 1; min-width: 0; }
+  .head h1 { margin: 0; font-size: 18px; font-weight: 600; color: var(--navy); letter-spacing: -.2px; }
+  .head p { margin: 2px 0 0; color: var(--muted); font-size: 12.8px; }
+  .tools { display: flex; align-items: center; gap: 14px; }
+  .demo-switch {
+    display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px 5px 9px; cursor: pointer; background: #fff;
+  }
+  .demo-switch input { appearance: none; width: 26px; height: 15px; border-radius: 999px; background: #d7dee6; position: relative; cursor: pointer; transition: background .15s; margin: 0; flex: 0 0 26px; }
+  .demo-switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 50%; background: #fff; transition: transform .15s; }
+  .demo-switch input:checked { background: var(--accent); }
+  .demo-switch input:checked::after { transform: translateX(11px); }
+  .who { display: flex; align-items: center; gap: 9px; padding-left: 14px; border-left: 1px solid var(--line); }
+  .who .av { width: 30px; height: 30px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-size: 11.5px; font-weight: 600; }
+  .who .nm { font-size: 12.5px; font-weight: 600; color: var(--ink); line-height: 1.2; }
+  .who .rl { font-size: 11px; color: var(--muted); }
+  select.sel { border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font-size: 12px; color: var(--ink); background: #fff; cursor: pointer; }
+
+  .content { padding: 30px 34px 70px; max-width: 1240px; width: 100%; }
+
+  /* ---------------- Blocs ---------------- */
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 20px 24px 0; }
+  .panel-head h2 { margin: 0; font-size: 14.5px; font-weight: 600; color: var(--navy); }
+  .panel-head .link { font-size: 12.5px; }
+  .panel-body { padding: 18px 24px 22px; }
+  .panel-body.flush { padding: 8px 0 0; }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin-bottom: 26px; }
+  .kpi { background: #fff; padding: 20px 24px; }
+  .kpi .lbl { font-size: 12.5px; color: var(--muted); }
+  .kpi .val { font-size: 30px; font-weight: 600; color: var(--navy); letter-spacing: -1px; margin-top: 4px; line-height: 1.1; }
+  .kpi .note { font-size: 11.8px; color: var(--faint); margin-top: 3px; }
+
+  .two-col { display: grid; grid-template-columns: 1.35fr 1fr; gap: 22px; }
+  @media (max-width: 980px) { .two-col { grid-template-columns: 1fr; } }
+
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li { display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 13px; align-items: baseline; }
+  .list li:last-child { border-bottom: 0; }
+  .list .when { color: var(--faint); font-size: 11.5px; min-width: 88px; }
+  .list .what { flex: 1; }
+  .list .what b { font-weight: 600; }
+
+  /* ---------------- Boutons ---------------- */
+  .btn { border: 1px solid transparent; border-radius: 8px; padding: 8px 15px; font-size: 13px; cursor: pointer; font-weight: 600; transition: background .12s, border-color .12s; }
+  .btn-primary { background: var(--navy); color: #fff; }
+  .btn-primary:hover { background: var(--navy-soft); }
+  .btn-quiet { background: #fff; border-color: var(--line); color: var(--ink); }
+  .btn-quiet:hover { background: #f3f6f9; }
+  .btn-text { background: none; border: 0; color: var(--accent); padding: 4px 0; font-weight: 600; }
+  .btn-sm { padding: 5px 11px; font-size: 12px; }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; }
+
+  /* ---------------- Barre d'outils liste ---------------- */
+  .toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+  .search { flex: 1; min-width: 220px; display: flex; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px 13px; gap: 8px; }
+  .search span { color: var(--faint); font-size: 13px; }
+  .search input { border: 0; outline: 0; flex: 1; font-size: 13px; background: transparent; color: var(--ink); }
+
+  details.filters { position: relative; }
+  details.filters > summary { list-style: none; cursor: pointer; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 8px 13px; font-size: 12.8px; color: var(--ink); user-select: none; }
+  details.filters > summary::-webkit-details-marker { display: none; }
+  details.filters[open] > summary { border-color: #c6d2df; }
+  .filters-panel { position: absolute; right: 0; top: 42px; z-index: 20; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 32px rgba(23,33,47,.12); padding: 16px; width: 270px; display: flex; flex-direction: column; gap: 12px; }
+  .filters-panel label { font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 4px; font-weight: 600; }
+  .filters-panel select { width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 7px; font-size: 12.5px; background: #fff; }
+
+  /* ---------------- Tableaux ---------------- */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--faint); font-weight: 600; padding: 12px 24px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  thead th.sortable { cursor: pointer; }
+  thead th.sortable:hover { color: var(--muted); }
+  tbody td { padding: 13px 24px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tbody tr { cursor: pointer; transition: background .1s; }
+  tbody tr:hover { background: #f8fafc; }
+  tbody tr:last-child td { border-bottom: 0; }
+  .ref { font-family: ui-monospace, "Consolas", monospace; font-size: 12px; color: var(--muted); }
+  .cell-name { font-weight: 600; color: var(--ink); }
+  .cell-sub { color: var(--faint); font-size: 11.8px; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* statut : texte discret, pas de pastilles colorées */
+  .st { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+  .st::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #c3ccd6; flex: 0 0 5px; }
+  .st.ok::before { background: var(--ok); }
+  .st.warn::before { background: var(--warn); }
+  .st.bad::before { background: var(--bad); }
+
+  /* ---------------- États vides ---------------- */
+  .empty { padding: 64px 24px; text-align: center; }
+  .empty .t { font-size: 15px; font-weight: 600; color: var(--navy); margin-bottom: 6px; }
+  .empty .d { font-size: 13px; color: var(--muted); margin-bottom: 20px; max-width: 430px; margin-left: auto; margin-right: auto; }
+  .empty .d:last-child { margin-bottom: 0; }
+  .empty-inline { padding: 28px 4px; color: var(--muted); font-size: 13px; }
+
+  /* ---------------- Fiches (drawer) ---------------- */
+  .scrim { position: fixed; inset: 0; background: rgba(11,24,38,.35); z-index: 60; display: none; }
+  .scrim.on { display: block; }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: 540px; max-width: 94vw; background: #fff; z-index: 70; display: none; flex-direction: column; }
+  .drawer.on { display: flex; }
+  .drawer-head { padding: 22px 28px 16px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+  .drawer-head h2 { margin: 0; font-size: 16px; font-weight: 600; color: var(--navy); }
+  .drawer-head p { margin: 3px 0 0; color: var(--muted); font-size: 12.5px; }
+  .drawer-body { padding: 22px 28px 30px; overflow-y: auto; flex: 1; }
+  .x { background: none; border: 0; font-size: 17px; color: var(--faint); cursor: pointer; padding: 2px 6px; border-radius: 6px; line-height: 1; }
+  .x:hover { background: #f1f5f9; color: var(--ink); }
+
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; margin-bottom: 8px; }
+  .fact { padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .fact .k { font-size: 11.5px; color: var(--faint); }
+  .fact .v { font-size: 13.5px; margin-top: 1px; }
+  .fact.wide { grid-column: 1 / -1; }
+
+  .axes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 14px 0 4px; }
+  .axis .k { font-size: 10.5px; text-transform: uppercase; letter-spacing: .5px; color: var(--faint); }
+  .axis .v { font-size: 13px; margin-top: 3px; }
+
+  details.more { border-top: 1px solid var(--line); margin-top: 16px; }
+  details.more > summary { cursor: pointer; list-style: none; padding: 14px 0 10px; font-size: 12.5px; font-weight: 600; color: var(--muted); display: flex; justify-content: space-between; }
+  details.more > summary::-webkit-details-marker { display: none; }
+  details.more > summary::after { content: "›"; color: var(--faint); transform: rotate(90deg); transition: transform .15s; }
+  details.more[open] > summary::after { transform: rotate(-90deg); }
+  details.more .inside { padding-bottom: 8px; }
+
+  .row-note { font-size: 12.5px; color: var(--muted); padding: 10px 12px; background: #f7f9fb; border-radius: 8px; margin: 12px 0; }
+  .row-note.warn { background: #fdf7ec; color: #7a5a12; }
+  .row-note.bad { background: #fcf1f0; color: #8f3a34; }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+
+  /* ---------------- Modales ---------------- */
+  .modal { position: fixed; inset: 0; z-index: 80; display: none; align-items: flex-start; justify-content: center; padding: 40px 20px; overflow-y: auto; background: rgba(11,24,38,.35); }
+  .modal.on { display: flex; }
+  .sheet { background: #fff; border-radius: 12px; width: 620px; max-width: 100%; box-shadow: 0 24px 60px rgba(11,24,38,.25); }
+  .sheet-head { padding: 22px 26px 0; display: flex; justify-content: space-between; align-items: flex-start; }
+  .sheet-head h2 { margin: 0; font-size: 16px; font-weight: 600; color: var(--navy); }
+  .sheet-head p { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+  .sheet-body { padding: 20px 26px 8px; }
+  .sheet-foot { padding: 16px 26px 22px; display: flex; justify-content: flex-end; gap: 10px; }
+
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 18px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field.full { grid-column: 1 / -1; }
+  .field > span { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 9px 11px; border: 1px solid #dfe5ec; border-radius: 8px;
+    font-size: 13.3px; font-family: inherit; color: var(--ink); background: #fff;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid #cfe0f5; border-color: #9dc0e6; }
+  .field textarea { min-height: 70px; resize: vertical; }
+  .field .help { font-size: 11.3px; color: var(--faint); font-weight: 400; }
+  .subhead { grid-column: 1 / -1; font-size: 11.5px; text-transform: uppercase; letter-spacing: .6px; color: var(--faint); font-weight: 700; margin-top: 8px; }
+
+  .toast { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%) translateY(12px); background: var(--navy); color: #fff; font-size: 13px; padding: 11px 18px; border-radius: 9px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 100; max-width: 86vw; }
+  .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ---------------- Graphiques (Rapports uniquement) ---------------- */
+  .bars { display: flex; flex-direction: column; gap: 14px; }
+  .bar-row { display: grid; grid-template-columns: 150px 1fr 38px; gap: 12px; align-items: center; font-size: 12.8px; }
+  .bar-track { height: 6px; background: #eef2f6; border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; background: #9dc0e6; border-radius: 4px; }
+  .bar-num { text-align: right; color: var(--muted); }
+
+  /* ---------------- Matrice de droits ---------------- */
+  .matrix th, .matrix td { text-align: center; padding: 11px 12px; }
+  .matrix th:first-child, .matrix td:first-child { text-align: left; padding-left: 24px; }
+  .matrix .p { font-size: 11.5px; color: var(--muted); }
+  .matrix .p.w { color: var(--ink); font-weight: 600; }
+  .matrix .p.n { color: #c3ccd6; }
+
+  .tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+  .tab { background: none; border: 0; padding: 10px 0 12px; font-size: 13.2px; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; font-weight: 500; }
+  .tab:hover { color: var(--ink); }
+  .tab.on { color: var(--navy); border-bottom-color: var(--navy); font-weight: 600; }
+
+  @media (max-width: 900px) {
+    .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); transition: transform .18s; }
+    .sidebar.on { transform: translateX(0); }
+    .hamburger { display: block; }
+    .topbar { padding: 14px 18px; flex-wrap: wrap; }
+    .content { padding: 20px 18px 60px; }
+    .kpis { grid-template-columns: 1fr 1fr; }
+    .kpi { padding: 16px 18px; }
+    .kpi .val { font-size: 24px; }
+    .fields { grid-template-columns: 1fr; }
+    .facts { grid-template-columns: 1fr; }
+    .axes { grid-template-columns: 1fr; gap: 8px; }
+    .who .nm, .who .rl { display: none; }
+    .demo-switch span { display: none; }
+    thead th, tbody td { padding-left: 16px; padding-right: 16px; }
+    .panel { overflow-x: auto; }
+    .drawer { width: 100%; }
+    .filters-panel { position: fixed; left: 16px; right: 16px; top: auto; bottom: 16px; width: auto; }
+  }
+</style>
+</head>
+<body>
+  <aside class="sidebar" id="sidebar" aria-label="Navigation principale">
+    <div class="brand"><strong>ATOS INVENTORY</strong><span>Gestion de parc</span></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sidebar-foot" id="sideFoot">Mode découverte</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="hamburger" id="hamburger" aria-label="Ouvrir le menu">☰</button>
+      <div class="head">
+        <h1 id="title">Tableau de bord</h1>
+        <p id="subtitle">Vue d’ensemble de votre inventaire.</p>
+      </div>
+      <div class="tools">
+        <label class="demo-switch" title="Afficher un jeu de données de démonstration">
+          <input type="checkbox" id="demo" />
+          <span>Démo</span>
+        </label>
+        <select class="sel" id="role" aria-label="Rôle simulé">
+          <option>ADMINISTRATEUR</option>
+          <option>GESTIONNAIRE</option>
+          <option>MAGASINIER</option>
+          <option>TECHNICIEN</option>
+          <option>LECTEUR</option>
+        </select>
+        <div class="who">
+          <div class="av">AK</div>
+          <div><div class="nm">Ama Kossi</div><div class="rl" id="roleLabel">Administratrice</div></div>
+        </div>
+      </div>
+    </header>
+    <main class="content" id="content"></main>
+  </div>
+
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer" aria-label="Fiche détaillée">
+    <div class="drawer-head">
+      <div><h2 id="drawerTitle"></h2><p id="drawerSub"></p></div>
+      <button class="x" id="drawerClose" aria-label="Fermer">✕</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-head"><div><h2 id="modalTitle"></h2><p id="modalSub"></p></div><button class="x" id="modalClose" aria-label="Fermer">✕</button></div>
+      <div class="sheet-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   État applicatif — vide par défaut (installation neuve)
+   ============================================================ */
+const emptyStore = () => ({
+  equipments: [], kits: [], models: [], categories: [], locations: [],
+  assignments: [], movements: [], manifests: [], departures: [], receptions: [],
+  returns: [], resolutions: [], disputes: [], maintenances: [],
+  consumables: [], consumableMovements: [], inventories: [],
+  teams: [], members: [], users: [
+    { id: "U-01", name: "Ama Kossi", login: "ama.kossi", role: "ADMINISTRATEUR", status: "ACTIF" }
+  ],
+  audit: []
+});
+
+let S = emptyStore();
+let demoOn = false;
+let current = "dashboard";
+
+const $ = (sel) => document.querySelector(sel);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const raw = (html) => ({ __html: String(html ?? "") });
+const byId = (arr, id) => arr.find((x) => x.id === id) || null;
+const fmtDate = (iso) => {
+  if (!iso) return "—";
+  const d = new Date(iso + (iso.length === 10 ? "T12:00:00" : ""));
+  if (isNaN(d)) return iso;
+  return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" });
+};
+const today = () => new Date().toISOString().slice(0, 10);
+let seq = 0;
+const nextRef = (prefix) => prefix + "-" + String(++seq).padStart(3, "0");
+
+const logAudit = (action, target) => {
+  S.audit.unshift({ id: "AUD-" + (S.audit.length + 1), at: new Date().toISOString(), actor: "Ama Kossi", action, target });
+};
+
+/* ============================================================
+   Libellés et calculs dérivés
+   ============================================================ */
+const locName = (id) => byId(S.locations, id)?.name || "—";
+const catName = (id) => byId(S.categories, id)?.name || "—";
+const teamName = (id) => byId(S.teams, id)?.name || "—";
+const memberName = (id) => byId(S.members, id)?.name || "—";
+
+const STATUS = {
+  DISPONIBLE: ["Disponible", "ok"], AFFECTE: ["Affecté", "ok"], DANS_KIT: ["Dans un kit", ""],
+  EN_TRANSIT: ["En transit", "warn"], EN_MAINTENANCE: ["En maintenance", "warn"], RETIRE: ["Retiré", "bad"]
+};
+const st = (value, map) => {
+  const [label, tone] = (map && map[value]) || STATUS[value] || [value || "—", ""];
+  return `<span class="st ${tone}">${esc(label)}</span>`;
+};
+const kitOf = (eqId) => S.kits.find((k) => k.components.includes(eqId)) || null;
+const assigneeOf = (eqId) => S.assignments.find((a) => a.equipmentId === eqId && a.status === "ACTIVE") || null;
+const openDisputes = () => S.disputes.filter((d) => d.status !== "CLOTURE");
+const openMaintenances = () => S.maintenances.filter((m) => m.status !== "CLOTURE");
+const openReturns = () => S.returns.filter((r) => r.status !== "CLOTURE");
+const draftManifests = () => S.manifests.filter((m) => m.status === "BROUILLON");
+const pendingOps = () => openDisputes().length + openMaintenances().length + openReturns().length + draftManifests().length;
+
+const modelExpected = (model) => (model ? model.lines.reduce((n, l) => n + l.qty, 0) : 0);
+const kitState = (kit) => {
+  const model = byId(S.models, kit.modelId);
+  const expected = modelExpected(model);
+  const present = kit.components.length;
+  return { present, expected, missing: Math.max(0, expected - present), complete: expected > 0 && present >= expected };
+};
+const stockState = (c) => (c.qty <= 0 ? "Rupture" : c.qty <= c.threshold ? "Sous le seuil" : "Disponible");
+
+/* ============================================================
+   Jeu de démonstration — cohérent et strictement séparé
+   ============================================================ */
+const buildDemo = () => ({
+  categories: [
+    { id: "CAT-01", name: "Portable", description: "Ordinateurs portables" },
+    { id: "CAT-02", name: "Scanner", description: "Lecteurs d’empreintes et de pièces" },
+    { id: "CAT-03", name: "Caméra", description: "Captation photo et vidéo" },
+    { id: "CAT-04", name: "Réseau", description: "Routeurs et équipements réseau" },
+    { id: "CAT-05", name: "Accessoire", description: "Alimentation, câblage" }
+  ],
+  locations: [
+    { id: "LOC-01", name: "Entrepôt central", kind: "Stock", city: "Lomé" },
+    { id: "LOC-02", name: "Site d’Aného", kind: "Site", city: "Aného" },
+    { id: "LOC-03", name: "Atelier technique", kind: "Atelier", city: "Lomé" }
+  ],
+  teams: [{ id: "TEAM-01", name: "Équipe d’Aného", lead: "Ama Kossi", siteId: "LOC-02", memberIds: ["M-01", "M-02"] }],
+  members: [
+    { id: "M-01", name: "Ama Kossi", role: "Responsable d’équipe", teamId: "TEAM-01" },
+    { id: "M-02", name: "Dédé Serge", function: "Agent d’enrôlement", teamId: "TEAM-01" }
+  ],
+  users: [
+    { id: "U-01", name: "Ama Kossi", login: "ama.kossi", role: "ADMINISTRATEUR", status: "ACTIF" },
+    { id: "U-02", name: "Dédé Serge", login: "dede.serge", role: "MAGASINIER", status: "ACTIF" }
+  ],
+  models: [{ id: "MOD-01", code: "MOD-ENR-01", name: "Kit d’enrôlement", status: "ACTIF",
+    lines: [{ categoryId: "CAT-01", qty: 1 }, { categoryId: "CAT-02", qty: 1 }, { categoryId: "CAT-03", qty: 1 }] }],
+  equipments: [
+    { id: "EQP-0001", code: "EQP-0001", label: "Dell Latitude 5420", categoryId: "CAT-01", brand: "Dell", model: "Latitude 5420", serial: "DL-5420-118", locationId: "LOC-01", condition: "BON", presence: "PRESENT", status: "DISPONIBLE", notes: "" },
+    { id: "EQP-0002", code: "EQP-0002", label: "Lenovo ThinkPad T14", categoryId: "CAT-01", brand: "Lenovo", model: "ThinkPad T14", serial: "LN-T14-204", locationId: "LOC-02", condition: "BON", presence: "PRESENT", status: "DANS_KIT", notes: "" },
+    { id: "EQP-0003", code: "EQP-0003", label: "Scanner IDEMIA MSO 1300", categoryId: "CAT-02", brand: "IDEMIA", model: "MSO 1300", serial: "ID-1300-771", locationId: "LOC-02", condition: "BON", presence: "PRESENT", status: "AFFECTE", notes: "" },
+    { id: "EQP-0004", code: "EQP-0004", label: "Caméra Canon EOS", categoryId: "CAT-03", brand: "Canon", model: "EOS 2000D", serial: "CN-2000-043", locationId: "LOC-01", condition: "BON", presence: "PRESENT", status: "DISPONIBLE", notes: "" },
+    { id: "EQP-0005", code: "EQP-0005", label: "Routeur Cisco RV340", categoryId: "CAT-04", brand: "Cisco", model: "RV340", serial: "CS-340-902", locationId: "LOC-03", condition: "A_REPARER", presence: "PRESENT", status: "EN_MAINTENANCE", notes: "Port WAN instable" },
+    { id: "EQP-0006", code: "EQP-0006", label: "Scanner Honeywell 1470g", categoryId: "CAT-02", brand: "Honeywell", model: "1470g", serial: "HW-1470-315", locationId: "LOC-01", condition: "BON", presence: "PRESENT", status: "DISPONIBLE", notes: "" },
+    { id: "EQP-0007", code: "EQP-0007", label: "HP ProBook 450", categoryId: "CAT-01", brand: "HP", model: "ProBook 450", serial: "HP-450-088", locationId: "LOC-01", condition: "HORS_SERVICE", presence: "NON_LOCALISE", status: "RETIRE", notes: "Réformé après sinistre" },
+    { id: "EQP-0008", code: "EQP-0008", label: "Scanner IDEMIA MSO 1300", categoryId: "CAT-02", brand: "IDEMIA", model: "MSO 1300", serial: "ID-1300-772", locationId: "LOC-02", condition: "BON", presence: "NON_LOCALISE", status: "DANS_KIT", notes: "Absent à la réception" }
+  ],
+  kits: [{ id: "KIT-0001", code: "KIT-0001", name: "Kit d’enrôlement Aného", modelId: "MOD-01", locationId: "LOC-02", status: "DISPONIBLE", components: ["EQP-0002", "EQP-0008"], notes: "" }],
+  assignments: [{ id: "AFF-0001", ref: "AFF-2026-001", equipmentId: "EQP-0003", teamId: "TEAM-01", since: "2026-11-05", status: "ACTIVE" }],
+  movements: [
+    { id: "MOV-0001", ref: "MOV-2026-0041", date: "2026-11-05", type: "AFFECTATION", equipmentId: "EQP-0003", fromId: "LOC-01", toId: "LOC-02" },
+    { id: "MOV-0002", ref: "MOV-2026-0042", date: "2026-11-29", type: "DÉPART", equipmentId: "EQP-0002", fromId: "LOC-01", toId: "LOC-02" }
+  ],
+  manifests: [{ id: "MAN-01", ref: "MAN-2026-001", kitId: "KIT-0001", fromId: "LOC-01", toId: "LOC-02", status: "RÉCEPTIONNÉ", sealedAt: "2026-11-28", sealRef: "SC-2026-041",
+    lines: [{ equipmentId: "EQP-0002", included: true }, { equipmentId: "EQP-0008", included: true }, { equipmentId: "EQP-0004", included: false }] }],
+  departures: [{ id: "DEP-01", ref: "DEP-2026-001", manifestId: "MAN-01", date: "2026-11-29", sealRef: "SC-2026-041", status: "RÉCEPTIONNÉ" }],
+  receptions: [{ id: "RCP-01", ref: "RCP-2026-001", manifestId: "MAN-01", date: "2026-12-01", result: "REÇU AVEC RÉSERVE",
+    lines: [{ equipmentId: "EQP-0002", result: "REÇU" }, { equipmentId: "EQP-0008", result: "ABSENT" }] }],
+  returns: [], resolutions: [],
+  disputes: [{ id: "LIT-01", ref: "LIT-2026-001", equipmentId: "EQP-0008", reason: "Absent à la réception", priority: "HAUTE", status: "OUVERT", openedAt: "2026-12-01", decision: "" }],
+  maintenances: [{ id: "MNT-01", ref: "MNT-2026-001", equipmentId: "EQP-0005", provider: "Atelier interne", status: "EN COURS", openedAt: "2026-11-20" }],
+  consumables: [
+    { id: "CON-01", code: "CON-01", name: "Câbles USB-C", qty: 12, threshold: 5, unit: "unités" },
+    { id: "CON-02", code: "CON-02", name: "Cartouches d’encre", qty: 2, threshold: 4, unit: "unités" }
+  ],
+  consumableMovements: [
+    { id: "CM-01", date: "2026-11-20", consumableId: "CON-01", kind: "ENTRÉE", qty: 12 },
+    { id: "CM-02", date: "2026-11-27", consumableId: "CON-02", kind: "SORTIE", qty: 3 }
+  ],
+  inventories: [{ id: "INV-01", ref: "INV-2026-01", scope: "Site d’Aného", status: "CLÔTURÉE", date: "2026-11-30",
+    lines: [{ equipmentId: "EQP-0002", result: "TROUVÉ" }, { equipmentId: "EQP-0003", result: "TROUVÉ" }, { equipmentId: "EQP-0004", result: "ÉCART" }] }],
+  audit: [
+    { id: "AUD-01", at: "2026-12-01T09:14:00", actor: "Ama Kossi", action: "Réception enregistrée", target: "RCP-2026-001" },
+    { id: "AUD-02", at: "2026-11-29T08:02:00", actor: "Dédé Serge", action: "Départ déclaré", target: "DEP-2026-001" },
+    { id: "AUD-03", at: "2026-11-28T16:40:00", actor: "Ama Kossi", action: "Manifeste scellé", target: "MAN-2026-001" },
+    { id: "AUD-04", at: "2026-11-05T11:25:00", actor: "Ama Kossi", action: "Affectation créée", target: "AFF-2026-001" }
+  ]
+});
+
+/* ============================================================
+   Navigation : 4 groupes repliables, 16 entrées, 25 écrans
+   ============================================================ */
+const NAV = [
+  { group: "Pilotage", items: [["dashboard", "Tableau de bord"], ["reports", "Rapports"]] },
+  { group: "Parc", items: [["equipments", "Équipements"], ["kits", "Kits"], ["models", "Modèles de kits"], ["referentials", "Référentiels"]] },
+  { group: "Opérations", items: [["assignments", "Affectations"], ["movements", "Mouvements"], ["inbound", "Manifestes et réceptions"], ["returns", "Retours et résolutions"], ["disputes", "Litiges"], ["maintenances", "Maintenances"], ["consumables", "Consommables"], ["inventories", "Inventaires"]] },
+  { group: "Administration", items: [["teams", "Équipes"], ["access", "Utilisateurs et permissions"], ["audit", "Journal d’audit"], ["settings", "Paramètres"]] }
+];
+const GROUP_OF = {};
+NAV.forEach((g) => g.items.forEach(([k]) => (GROUP_OF[k] = g.group)));
+
+let openGroup = "Pilotage";
+
+const buildNav = () => {
+  $("#nav").innerHTML = NAV.map((g) => `
+    <div class="group ${g.group === openGroup ? "open" : ""}" data-group="${esc(g.group)}">
+      <button type="button" data-toggle="${esc(g.group)}">${esc(g.group)}<span class="chev">▶</span></button>
+      <div class="group-items">
+        ${g.items.map(([k, label]) => `<button class="nav-item" data-view="${k}" ${k === current ? 'aria-current="page"' : ""}>${esc(label)}</button>`).join("")}
+      </div>
+    </div>`).join("");
+  $("#nav").querySelectorAll("[data-toggle]").forEach((b) => b.onclick = () => {
+    const grp = b.dataset.toggle;
+    openGroup = openGroup === grp ? null : grp;
+    buildNav();
+  });
+  $("#nav").querySelectorAll("[data-view]").forEach((b) => b.onclick = () => go(b.dataset.view));
+};
+
+const TITLES = {
+  dashboard: ["Tableau de bord", "Vue d’ensemble de votre inventaire."],
+  reports: ["Rapports", "Analyse et export des données enregistrées."],
+  equipments: ["Équipements", "Le parc enregistré, objet par objet."],
+  kits: ["Kits", "Les kits constitués et leur composition."],
+  models: ["Modèles de kits", "La composition attendue d’un kit."],
+  referentials: ["Référentiels", "Catégories et emplacements."],
+  assignments: ["Affectations", "Qui détient quoi, et depuis quand."],
+  movements: ["Mouvements", "Les déplacements physiques enregistrés."],
+  inbound: ["Manifestes et réceptions", "Expéditions, départs et constats d’arrivée."],
+  returns: ["Retours et résolutions", "Le retour du matériel et son issue."],
+  disputes: ["Litiges", "Les désaccords à traiter."],
+  maintenances: ["Maintenances", "Les interventions en cours et passées."],
+  consumables: ["Consommables", "Stocks non sérialisés."],
+  inventories: ["Inventaires", "Campagnes de vérification du parc."],
+  teams: ["Équipes", "Équipes, sites et personnes."],
+  access: ["Utilisateurs et permissions", "Comptes d’accès et droits par rôle."],
+  audit: ["Journal d’audit", "Les actions enregistrées, en lecture seule."],
+  settings: ["Paramètres", "Configuration de l’application."]
+};
+/* ============================================================
+   Permissions simulées (le rôle réel vient de la session serveur)
+   ============================================================ */
+const PERMS = {
+  ADMINISTRATEUR: ["*"],
+  GESTIONNAIRE: ["equipments", "kits", "models", "referentials", "assignments", "movements", "manifests", "exclusions", "departures", "receptions", "returns", "resolutions", "disputes", "maintenances", "consumables", "inventories", "teams"],
+  MAGASINIER: ["movements", "manifests", "exclusions", "departures", "receptions", "returns", "consumables", "inventories"],
+  TECHNICIEN: ["receptions", "resolutions", "maintenances"],
+  LECTEUR: []
+};
+const ROLE_LABEL = { ADMINISTRATEUR: "Administratrice", GESTIONNAIRE: "Gestionnaire", MAGASINIER: "Magasinier", TECHNICIEN: "Technicien", LECTEUR: "Lecteur" };
+const mayWrite = (m) => {
+  const r = $("#role").value;
+  return PERMS[r].includes("*") || PERMS[r].includes(m);
+};
+
+/* ============================================================
+   Briques d’interface
+   ============================================================ */
+const emptyBlock = (e, primary) => `
+  <div class="empty">
+    <div class="t">${esc(e.title)}</div>
+    ${e.text ? `<div class="d">${esc(e.text)}</div>` : ""}
+    ${primary ? `<button class="btn btn-primary" data-empty-cta>${esc(primary.label)}</button>` : ""}
+  </div>`;
+
+const toast = (msg) => {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("on");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove("on"), 2600);
+};
+
+const fieldHtml = (f) => {
+  const opts = f.options || [];
+  const req = f.required ? ' required' : "";
+  const help = f.help ? `<span class="help">${esc(f.help)}</span>` : "";
+  let input;
+  if (f.type === "select") {
+    input = `<select name="${f.name}"${req}>${opts.map((o) => {
+      const v = typeof o === "string" ? o : o.v, l = typeof o === "string" ? o : o.l;
+      return `<option value="${esc(v)}" ${String(f.value) === String(v) ? "selected" : ""}>${esc(l)}</option>`;
+    }).join("")}</select>`;
+  } else if (f.type === "textarea") {
+    input = `<textarea name="${f.name}"${req}>${esc(f.value || "")}</textarea>`;
+  } else {
+    input = `<input type="${f.type || "text"}" name="${f.name}" value="${esc(f.value || "")}"${req} ${f.placeholder ? `placeholder="${esc(f.placeholder)}"` : ""} />`;
+  }
+  return `<label class="field ${f.full ? "full" : ""}"><span>${esc(f.label)}${f.required ? " *" : ""}</span>${input}${help}</label>`;
+};
+
+const openForm = ({ title, sub, fields, submit = "Enregistrer", onSubmit }) => {
+  const primary = fields.filter((f) => !f.more);
+  const secondary = fields.filter((f) => f.more);
+  $("#modalTitle").textContent = title;
+  $("#modalSub").textContent = sub || "";
+  $("#modalBody").innerHTML = `
+    <form id="theForm">
+      <div class="fields">${primary.map(fieldHtml).join("")}</div>
+      ${secondary.length ? `<details class="more"><summary>Informations complémentaires</summary><div class="inside"><div class="fields">${secondary.map(fieldHtml).join("")}</div></div></details>` : ""}
+      <div class="sheet-foot" style="padding-left:0;padding-right:0">
+        <button type="button" class="btn btn-quiet" id="cancelForm">Annuler</button>
+        <button type="submit" class="btn btn-primary">${esc(submit)}</button>
+      </div>
+    </form>`;
+  $("#modal").classList.add("on");
+  $("#cancelForm").onclick = closeModal;
+  $("#theForm").onsubmit = (ev) => {
+    ev.preventDefault();
+    const data = {};
+    new FormData(ev.target).forEach((v, k) => (data[k] = String(v).trim()));
+    try {
+      const err = onSubmit(data);
+      if (err) throw new Error(err);
+      closeModal();
+    } catch (e) {
+      toast(e.message);
+    }
+  };
+  setTimeout(() => $("#theForm")?.querySelector("input,select,textarea")?.focus(), 40);
+};
+const closeModal = () => $("#modal").classList.remove("on");
+
+const openDrawer = ({ title, sub, body, actions }) => {
+  $("#drawerTitle").textContent = title;
+  $("#drawerSub").textContent = sub || "";
+  $("#drawerBody").innerHTML = body + (actions && actions.length
+    ? `<div class="actions">${actions.map((a, i) => `<button class="btn ${a.primary ? "btn-primary" : "btn-quiet"}" data-act="${i}">${esc(a.label)}</button>`).join("")}</div>` : "");
+  $("#drawer").classList.add("on");
+  $("#scrim").classList.add("on");
+  if (actions) $("#drawerBody").querySelectorAll("[data-act]").forEach((b) => (b.onclick = () => actions[+b.dataset.act].onClick()));
+};
+const closeDrawer = () => { $("#drawer").classList.remove("on"); $("#scrim").classList.remove("on"); };
+
+const facts = (items) => `<div class="facts">${items.map(([k, v, wide]) => `<div class="fact ${wide ? "wide" : ""}"><div class="k">${esc(k)}</div><div class="v">${(v && typeof v === "object" && v.__html !== undefined) ? v.__html : esc(v ?? "—")}</div></div>`).join("")}</div>`;
+const moreBlock = (label, html, open) => `<details class="more" ${open ? "open" : ""}><summary>${esc(label)}</summary><div class="inside">${html}</div></details>`;
+
+/* Onglets d’un module regroupé */
+const tabState = {};
+const tabsView = (key, tabs) => ({
+  html: () => {
+    tabState[key] = tabState[key] || tabs[0].id;
+    return `<div class="tabs">${tabs.map((t) => `<button class="tab ${tabState[key] === t.id ? "on" : ""}" data-tab="${t.id}">${esc(t.label)}</button>`).join("")}</div><div id="tabBody"></div>`;
+  },
+  mount: (root) => {
+    const draw = () => {
+      const t = tabs.find((x) => x.id === tabState[key]) || tabs[0];
+      const def = t.view();
+      const v = typeof def === "function" ? def() : def;
+      const host = root.querySelector("#tabBody");
+      host.innerHTML = typeof v.html === "function" ? v.html() : v.html;
+      v.mount?.(host);
+    };
+    root.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => { tabState[key] = b.dataset.tab; root.querySelectorAll("[data-tab]").forEach((x) => x.classList.toggle("on", x === b)); draw(); });
+    draw();
+  }
+});
+
+/* ============================================================
+   Listes : recherche simple, filtres repliés, fiche au clic
+   ============================================================ */
+const listState = {};
+
+const listView = (cfg) => ({
+  html: () => {
+    const st = (listState[cfg.key] = listState[cfg.key] || { q: "", f: {} });
+    return `
+      <div class="toolbar">
+        <label class="search"><span>⌕</span><input id="q-${cfg.key}" placeholder="${esc(cfg.searchPlaceholder || "Rechercher…")}" value="${esc(st.q)}" autocomplete="off" /></label>
+        ${cfg.filters && cfg.filters.length ? `<details class="filters" id="flt-${cfg.key}"><summary>Filtres</summary><div class="filters-panel">
+          ${cfg.filters.map((f) => `<div><label>${esc(f.label)}</label><select data-f="${f.k}"><option value="">Tous</option>${f.options().map((o) => `<option value="${esc(o.v)}" ${st.f[f.k] === o.v ? "selected" : ""}>${esc(o.l)}</option>`).join("")}</select></div>`).join("")}
+        </div></details>` : ""}
+        ${cfg.primary && mayWrite(cfg.module) ? `<button class="btn btn-primary" id="new-${cfg.key}">${esc(cfg.primary.label)}</button>` : ""}
+      </div>
+      <section class="panel"><div class="panel-body flush" id="area-${cfg.key}"></div></section>`;
+  },
+  mount: (root) => {
+    const st = listState[cfg.key];
+    let visible = [];
+
+    const paint = () => {
+      const all = cfg.rows();
+      visible = all.filter((r) => !st.q || cfg.search(r).toLowerCase().includes(st.q.toLowerCase()));
+      Object.entries(st.f).forEach(([k, v]) => { if (v) visible = visible.filter((r) => String(r[k]) === v); });
+      const host = root.querySelector(`#area-${cfg.key}`);
+      if (!visible.length) {
+        host.innerHTML = all.length === 0 && cfg.empty ? emptyBlock(cfg.empty, mayWrite(cfg.module) ? cfg.primary : null) : `<div class="empty-inline">Aucun résultat. Modifiez la recherche ou les filtres.</div>`;
+        host.querySelector("[data-empty-cta]")?.addEventListener("click", () => cfg.primary.open());
+        return;
+      }
+      host.innerHTML = `<table><thead><tr>${cfg.cols.map((c) => `<th class="${c.cls || ""}">${esc(c.label)}</th>`).join("")}</tr></thead>
+        <tbody>${visible.map((r, i) => `<tr data-i="${i}">${cfg.cols.map((c) => `<td class="${c.cls || ""}">${c.render ? c.render(r) : esc(r[c.k])}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+      host.querySelectorAll("tbody tr").forEach((tr) => (tr.onclick = () => { const r = visible[+tr.dataset.i]; cfg.detail(r.__src || r); }));
+    };
+
+    const q = root.querySelector(`#q-${cfg.key}`);
+    q.oninput = () => { st.q = q.value; paint(); };
+    root.querySelectorAll("[data-f]").forEach((s) => (s.onchange = () => { st.f[s.dataset.f] = s.value; paint(); }));
+    const nb = root.querySelector(`#new-${cfg.key}`);
+    if (nb) nb.onclick = () => cfg.primary.open();
+    paint();
+  }
+});
+
+/* ============================================================
+   Équipements
+   ============================================================ */
+const eqStatusChoices = ["DISPONIBLE", "AFFECTE", "DANS_KIT", "EN_TRANSIT", "EN_MAINTENANCE", "RETIRE"];
+const EQ_CONDITIONS = [{ v: "NEUF", l: "Neuf" }, { v: "BON", l: "Bon" }, { v: "USAGE", l: "Usé" }, { v: "A_REPARER", l: "À réparer" }, { v: "HORS_SERVICE", l: "Hors service" }];
+const eqCondition = EQ_CONDITIONS;
+const conditionLabel = (code) => (EQ_CONDITIONS.find((c) => c.v === code)?.l) || code || "—";
+const presenceChoices = [{ v: "PRESENT", l: "Présent" }, { v: "NON_LOCALISE", l: "Non localisé" }, { v: "PERDU", l: "Perdu" }, { v: "VOLE", l: "Volé" }];
+const presenceLabel = (code) => ({ PRESENT: "Présent", NON_LOCALISE: "Non localisé", PERDU: "Perdu", VOLE: "Volé" }[code] || code || "—");
+
+const equipmentForm = (existing) => openForm({
+  title: existing ? "Modifier l’équipement" : "Ajouter un équipement",
+  sub: "Les champs marqués d’un astérisque sont nécessaires.",
+  submit: existing ? "Enregistrer" : "Ajouter l’équipement",
+  fields: [
+    { name: "code", label: "Code inventaire", value: existing?.code || "EQP-" + String(S.equipments.length + 1).padStart(4, "0"), required: true },
+    { name: "categoryId", label: "Catégorie", type: "select", value: existing?.categoryId || "", options: [{ v: "", l: "À définir" }, ...S.categories.map((c) => ({ v: c.id, l: c.name }))] },
+    { name: "label", label: "Désignation", value: existing?.label || "", required: true, full: true, placeholder: "Ex. Dell Latitude 5420" },
+    { name: "brand", label: "Marque", value: existing?.brand || "" },
+    { name: "model", label: "Modèle", value: existing?.model || "" },
+    { name: "serial", label: "Numéro de série", value: existing?.serial || "", help: "Si disponible sur l’étiquette." },
+    { name: "locationId", label: "Emplacement", type: "select", value: existing?.locationId || "", options: [{ v: "", l: "À définir" }, ...S.locations.map((l) => ({ v: l.id, l: l.name }))] },
+    { name: "condition", label: "État physique", type: "select", value: existing?.condition || "BON", options: eqCondition },
+    { name: "status", label: "Statut de gestion", type: "select", value: existing?.status || "DISPONIBLE", options: eqStatusChoices, more: true },
+    { name: "presence", label: "Présence constatée", type: "select", value: existing?.presence || "PRESENT", options: presenceChoices, more: true },
+    { name: "notes", label: "Notes", type: "textarea", value: existing?.notes || "", more: true, full: true }
+  ],
+  onSubmit: (d) => {
+    if (S.equipments.some((e) => e.code.toLowerCase() === d.code.toLowerCase() && e.id !== existing?.id)) return "Ce code inventaire existe déjà.";
+    if (existing) {
+      Object.assign(existing, d);
+      logAudit("Équipement modifié", existing.code);
+      toast("Équipement mis à jour.");
+    } else {
+      const eq = { id: d.code, ...d };
+      S.equipments.push(eq);
+      logAudit("Équipement ajouté", eq.code);
+      toast("Équipement ajouté. Le parc est mis à jour.");
+    }
+    closeDrawer();
+    render();
+  }
+});
+
+const equipmentDetail = (e) => {
+  const kit = kitOf(e.id);
+  const aff = assigneeOf(e.id);
+  const hist = [
+    ...S.movements.filter((m) => m.equipmentId === e.id).map((m) => `${fmtDate(m.date)} — ${m.type} · ${locName(m.fromId)} → ${locName(m.toId)}`),
+    ...S.assignments.filter((a) => a.equipmentId === e.id).map((a) => `${fmtDate(a.since)} — Affectation ${a.ref} · ${a.status}`),
+    ...S.maintenances.filter((m) => m.equipmentId === e.id).map((m) => `${fmtDate(m.openedAt)} — Maintenance ${m.ref} · ${m.status}`),
+    ...S.returns.flatMap((r) => r.lines.filter((l) => l.equipmentId === e.id).map(() => `${fmtDate(r.date)} — Retour ${r.ref}`)),
+    ...S.receptions.filter((r) => r.lines?.some((l) => l.equipmentId === e.id)).map((r) => `${fmtDate(r.date)} — Réception ${r.ref} · ${r.lines.find((l) => l.equipmentId === e.id).result}`)
+  ];
+  openDrawer({
+    title: e.label,
+    sub: e.code + (e.brand ? " · " + e.brand + " " + (e.model || "") : ""),
+    body: `${facts([
+      ["Catégorie", catName(e.categoryId)], ["Emplacement", locName(e.locationId)],
+      ["Marque", e.brand || "—"], ["Modèle", e.model || "—"],
+      ["Numéro de série", e.serial || "—"],
+      ["Rattachement", kit ? `${kit.code} — ${kit.name}` : aff ? (aff.teamId ? teamName(aff.teamId) : memberName(aff.memberId)) : "—"]
+    ])}
+    <div class="axes">
+      <div class="axis"><div class="k">État physique</div><div class="v">${esc(conditionLabel(e.condition))}</div></div>
+      <div class="axis"><div class="k">Présence</div><div class="v">${esc(presenceLabel(e.presence))}</div></div>
+      <div class="axis"><div class="k">Statut de gestion</div><div class="v">${st(e.status)}</div></div>
+    </div>
+    ${e.notes ? `<div class="row-note">${esc(e.notes)}</div>` : ""}
+    ${moreBlock("Historique", hist.length ? `<ul class="list">${hist.map((h) => `<li><span class="what">${esc(h)}</span></li>`).join("")}</ul>` : `<div class="empty-inline">Aucun mouvement enregistré.</div>`)}`,
+    actions: mayWrite("equipments") ? [
+      { label: "Modifier", primary: true, onClick: () => equipmentForm(e) },
+      ...(e.status === "DISPONIBLE" ? [{ label: "Affecter", onClick: () => assignmentForm({ equipmentId: e.id }) }] : [])
+    ] : []
+  });
+};
+
+const equipmentsView = listView({
+  key: "equipments", module: "equipments", searchPlaceholder: "Rechercher un code, une désignation, un numéro de série…",
+  primary: { label: "Ajouter un équipement", open: () => equipmentForm() },
+  filters: [
+    { k: "status", label: "Statut", options: () => eqStatusChoices.map((s) => ({ v: s, l: STATUS[s][0] })) },
+    { k: "locationId", label: "Emplacement", options: () => S.locations.map((l) => ({ v: l.id, l: l.name })) },
+    { k: "categoryId", label: "Catégorie", options: () => S.categories.map((c) => ({ v: c.id, l: c.name })) }
+  ],
+  rows: () => S.equipments.map((e) => ({ ...e, __src: e, loc: locName(e.locationId) })),
+  search: (r) => [r.code, r.label, r.brand, r.model, r.serial].join(" "),
+  cols: [
+    { k: "code", label: "Code", cls: "ref", render: (r) => `<span class="ref">${esc(r.code)}</span>` },
+    { k: "label", label: "Désignation", render: (r) => `<div class="cell-name">${esc(r.label)}</div><div class="cell-sub">${esc([r.brand, r.model].filter(Boolean).join(" ") || "—")}</div>` },
+    { k: "loc", label: "Emplacement" },
+    { k: "status", label: "Statut", render: (r) => st(r.status) }
+  ],
+  empty: { title: "Aucun équipement enregistré pour le moment.", text: "Ajoutez votre premier équipement pour commencer à constituer le parc. Les compteurs se mettront à jour automatiquement." },
+  detail: equipmentDetail
+});
+/* ============================================================
+   Kits
+   ============================================================ */
+const kitForm = (existing) => openForm({
+  title: existing ? "Modifier le kit" : "Créer un kit",
+  sub: "Un kit se compose d’équipements déjà enregistrés.",
+  submit: existing ? "Enregistrer" : "Créer le kit",
+  fields: [
+    { name: "code", label: "Code du kit", value: existing?.code || "KIT-" + String(S.kits.length + 1).padStart(4, "0"), required: true },
+    { name: "name", label: "Nom du kit", value: existing?.name || "", required: true },
+    { name: "modelId", label: "Modèle de référence", type: "select", value: existing?.modelId || "", options: [{ v: "", l: "Aucun modèle" }, ...S.models.map((m) => ({ v: m.id, l: m.name }))], full: true, help: "Le modèle définit la composition attendue." },
+    { name: "locationId", label: "Emplacement", type: "select", value: existing?.locationId || "", options: [{ v: "", l: "À définir" }, ...S.locations.map((l) => ({ v: l.id, l: l.name }))] },
+    { name: "status", label: "Statut", type: "select", value: existing?.status || "DISPONIBLE", options: ["DISPONIBLE", "AFFECTE", "EN_TRANSIT", "RETIRE"], more: true },
+    { name: "notes", label: "Notes", type: "textarea", value: existing?.notes || "", more: true, full: true }
+  ],
+  onSubmit: (d) => {
+    if (S.kits.some((k) => k.code.toLowerCase() === d.code.toLowerCase() && k.id !== existing?.id)) return "Ce code de kit existe déjà.";
+    if (existing) { Object.assign(existing, d); logAudit("Kit modifié", existing.code); toast("Kit mis à jour."); }
+    else {
+      S.kits.push({ id: d.code, ...d, components: [] });
+      logAudit("Kit créé", d.code);
+      toast("Kit créé. Vous pouvez maintenant ajouter ses composants.");
+    }
+    closeDrawer(); render();
+  }
+});
+
+const addKitComponent = (kit) => {
+  const free = S.equipments.filter((e) => !kit.components.includes(e.id) && (e.status === "DISPONIBLE" || !e.status));
+  if (!free.length) return toast("Aucun équipement disponible à ajouter.");
+  openForm({
+    title: "Ajouter un composant", sub: `Kit ${kit.code}`, submit: "Ajouter",
+    fields: [{ name: "equipmentId", label: "Équipement", type: "select", required: true, options: free.map((e) => ({ v: e.id, l: `${e.code} — ${e.label}` })), full: true }],
+    onSubmit: (d) => {
+      const eq = byId(S.equipments, d.equipmentId);
+      kit.components.push(eq.id);
+      eq.status = "DANS_KIT";
+      logAudit("Composant ajouté au kit", kit.code);
+      toast("Composant ajouté.");
+      closeDrawer(); render();
+    }
+  });
+};
+
+const removeKitComponent = (kit) => {
+  if (!kit.components.length) return toast("Aucun composant à retirer.");
+  openForm({
+    title: "Retirer un composant", sub: `Kit ${kit.code}`, submit: "Retirer",
+    fields: [{ name: "equipmentId", label: "Composant", type: "select", required: true, full: true, options: kit.components.map((id) => ({ v: id, l: `${byId(S.equipments, id)?.code || id} — ${byId(S.equipments, id)?.label || ""}` })) }],
+    onSubmit: (d) => {
+      const idx = kit.components.indexOf(d.equipmentId);
+      if (idx >= 0) kit.components.splice(idx, 1);
+      const eq = byId(S.equipments, d.equipmentId);
+      if (eq && eq.status === "DANS_KIT") eq.status = "DISPONIBLE";
+      logAudit("Composant retiré du kit", kit.code);
+      toast("Composant retiré. L’équipement redevient disponible.");
+      closeDrawer(); render();
+    }
+  });
+};
+
+const kitDetail = (k) => {
+  const model = byId(S.models, k.modelId);
+  const ks = kitState(k);
+  const comps = k.components.map((id) => byId(S.equipments, id)).filter(Boolean);
+  const lines = (model?.lines || []).map((l) => {
+    const have = comps.filter((c) => c.categoryId === l.categoryId).length;
+    return { label: catName(l.categoryId), have, need: l.qty };
+  });
+  openDrawer({
+    title: k.name, sub: `${k.code} · ${locName(k.locationId)}`,
+    body: `${facts([["Modèle", model ? model.name : "—"], ["Statut", raw(st(k.status))], ["Composition", `${ks.present} / ${ks.expected || "?"}`], ["Composants manquants", String(ks.missing)]])}
+      ${lines.length ? `<ul class="list">${lines.map((l) => `<li><span class="what">${esc(l.label)}</span><span class="st ${l.have >= l.need ? "ok" : "warn"}">${l.have} / ${l.need}</span></li>`).join("")}</ul>` : `<div class="row-note">Aucun modèle de référence : la composition attendue n’est pas définie.</div>`}
+      ${moreBlock("Composants du kit", comps.length ? `<ul class="list">${comps.map((c) => `<li><span class="what">${esc(c.label)}</span><span class="ref">${esc(c.code)}</span></li>`).join("")}</ul>` : `<div class="empty-inline">Aucun composant.</div>`, true)}
+      ${k.notes ? `<div class="row-note">${esc(k.notes)}</div>` : ""}`,
+    actions: mayWrite("kits") ? [
+      { label: "Ajouter un composant", primary: true, onClick: () => addKitComponent(k) },
+      ...(k.components.length ? [{ label: "Retirer un composant", onClick: () => removeKitComponent(k) }] : []),
+      { label: "Modifier", onClick: () => kitForm(k) }
+    ] : []
+  });
+};
+
+const kitsView = listView({
+  key: "kits", module: "kits", searchPlaceholder: "Rechercher un kit…",
+  primary: { label: "Créer un kit", open: () => kitForm() },
+  filters: [{ k: "status", label: "Statut", options: () => ["DISPONIBLE", "AFFECTE", "EN_TRANSIT", "RETIRE"].map((s) => ({ v: s, l: STATUS[s]?.[0] || s })) }],
+  rows: () => S.kits.map((k) => ({ ...k, __src: k, comp: kitState(k) })),
+  search: (r) => [r.code, r.name].join(" "),
+  cols: [
+    { k: "code", label: "Code", cls: "ref", render: (r) => `<span class="ref">${esc(r.code)}</span>` },
+    { k: "name", label: "Kit", render: (r) => `<div class="cell-name">${esc(r.name)}</div><div class="cell-sub">${esc(byId(S.models, r.modelId)?.name || "Sans modèle")}</div>` },
+    { k: "comp", label: "Composition", render: (r) => `${r.comp.present} / ${r.comp.expected || "?"}` },
+    { k: "locationId", label: "Emplacement", render: (r) => esc(locName(r.locationId)) },
+    { k: "status", label: "Statut", render: (r) => st(r.status) }
+  ],
+  empty: { title: "Aucun kit constitué.", text: "Créez un kit, puis ajoutez-lui des équipements disponibles." },
+  detail: kitDetail
+});
+
+/* ============================================================
+   Modèles de kits
+   ============================================================ */
+const modelForm = (existing) => openForm({
+  title: existing ? "Modifier le modèle" : "Nouveau modèle de kit",
+  sub: "Le modèle décrit la composition attendue, catégorie par catégorie.",
+  fields: [
+    { name: "code", label: "Code", value: existing?.code || "MOD-" + String(S.models.length + 1).padStart(3, "0"), required: true },
+    { name: "name", label: "Nom du modèle", value: existing?.name || "", required: true },
+    { name: "status", label: "Statut", type: "select", value: existing?.status || "ACTIF", options: ["BROUILLON", "ACTIF", "ARCHIVÉ"] }
+  ],
+  onSubmit: (d) => {
+    if (existing) Object.assign(existing, d);
+    else S.models.push({ id: d.code, ...d, lines: [] });
+    logAudit(existing ? "Modèle modifié" : "Modèle créé", d.code);
+    toast("Modèle enregistré.");
+    closeDrawer(); render();
+  }
+});
+
+const addModelLine = (m) => openForm({
+  title: "Ajouter une ligne", sub: `Modèle ${m.name}`, submit: "Ajouter",
+  fields: [
+    { name: "categoryId", label: "Catégorie attendue", type: "select", required: true, options: S.categories.map((c) => ({ v: c.id, l: c.name })), full: true },
+    { name: "qty", label: "Quantité", type: "number", value: "1", required: true }
+  ],
+  onSubmit: (d) => {
+    const qty = Math.max(1, parseInt(d.qty, 10) || 1);
+    const found = m.lines.find((l) => l.categoryId === d.categoryId);
+    if (found) found.qty += qty; else m.lines.push({ categoryId: d.categoryId, qty });
+    toast("Ligne ajoutée."); closeDrawer(); render();
+  }
+});
+
+const modelDetail = (m) => openDrawer({
+  title: m.name, sub: m.code,
+  body: `${facts([["Statut", raw(st(m.status, { BROUILLON: ["Brouillon", ""], ACTIF: ["Actif", "ok"], ARCHIVÉ: ["Archivé", ""] }))], ["Composants attendus", String(modelExpected(m))]])}
+    ${m.lines.length ? `<ul class="list">${m.lines.map((l) => `<li><span class="what">${esc(catName(l.categoryId))}</span><span class="ref">× ${l.qty}</span></li>`).join("")}</ul>` : `<div class="empty-inline">Aucune ligne : ce modèle n’est pas encore décrit.</div>`}
+    ${moreBlock("Kits rattachés", S.kits.filter((k) => k.modelId === m.id).length ? `<ul class="list">${S.kits.filter((k) => k.modelId === m.id).map((k) => `<li><span class="what">${esc(k.name)}</span><span class="ref">${esc(k.code)}</span></li>`).join("")}</ul>` : `<div class="empty-inline">Aucun kit n’utilise ce modèle.</div>`)}`,
+  actions: mayWrite("models") ? [{ label: "Ajouter une ligne", primary: true, onClick: () => addModelLine(m) }, { label: "Modifier", onClick: () => modelForm(m) }] : []
+});
+
+const modelsView = listView({
+  key: "models", module: "models", searchPlaceholder: "Rechercher un modèle…",
+  primary: { label: "Nouveau modèle", open: () => modelForm() },
+  rows: () => S.models.map((m) => ({ ...m, __src: m, expected: modelExpected(m) })),
+  search: (r) => [r.code, r.name].join(" "),
+  cols: [
+    { k: "code", label: "Code", cls: "ref", render: (r) => `<span class="ref">${esc(r.code)}</span>` },
+    { k: "name", label: "Modèle", cls: "cell-name" },
+    { k: "expected", label: "Composants attendus" },
+    { k: "status", label: "Statut", render: (r) => st(r.status, { BROUILLON: ["Brouillon", ""], ACTIF: ["Actif", "ok"], ARCHIVÉ: ["Archivé", ""] }) }
+  ],
+  empty: { title: "Aucun modèle de kit.", text: "Un modèle décrit ce que doit contenir un kit. Créez-en un pour vérifier automatiquement la complétude." },
+  detail: modelDetail
+});
+
+/* ============================================================
+   Référentiels (catégories, emplacements)
+   ============================================================ */
+const categoryForm = (existing) => openForm({
+  title: existing ? "Modifier la catégorie" : "Nouvelle catégorie",
+  fields: [
+    { name: "name", label: "Nom", value: existing?.name || "", required: true, full: true },
+    { name: "description", label: "Description", value: existing?.description || "", full: true }
+  ],
+  onSubmit: (d) => {
+    if (existing) Object.assign(existing, d); else S.categories.push({ id: "CAT-" + String(S.categories.length + 1).padStart(2, "0"), ...d });
+    toast("Catégorie enregistrée."); render();
+  }
+});
+const locationForm = (existing) => openForm({
+  title: existing ? "Modifier l’emplacement" : "Nouvel emplacement",
+  fields: [
+    { name: "name", label: "Nom", value: existing?.name || "", required: true, full: true },
+    { name: "kind", label: "Type", type: "select", value: existing?.kind || "Site", options: ["Stock", "Site", "Atelier", "Prestataire"] },
+    { name: "city", label: "Ville", value: existing?.city || "" }
+  ],
+  onSubmit: (d) => {
+    if (existing) Object.assign(existing, d); else S.locations.push({ id: "LOC-" + String(S.locations.length + 1).padStart(2, "0"), ...d });
+    toast("Emplacement enregistré."); render();
+  }
+});
+
+const categoriesView = listView({
+  key: "categories", module: "referentials", searchPlaceholder: "Rechercher une catégorie…",
+  primary: { label: "Nouvelle catégorie", open: () => categoryForm() },
+  rows: () => S.categories.map((c) => ({ ...c, __src: c, count: S.equipments.filter((e) => e.categoryId === c.id).length })),
+  search: (r) => r.name + " " + (r.description || ""),
+  cols: [
+    { k: "name", label: "Catégorie", cls: "cell-name" },
+    { k: "description", label: "Description" },
+    { k: "count", label: "Équipements", cls: "num" }
+  ],
+  empty: { title: "Aucune catégorie.", text: "Les catégories servent à classer le parc et à vérifier la composition des kits." },
+  detail: (c) => {
+    const count = S.equipments.filter((e) => e.categoryId === c.id).length;
+    openDrawer({ title: c.name, sub: "Catégorie", body: `${facts([["Description", c.description || "—"], ["Équipements", String(count)]])}`, actions: mayWrite("referentials") ? [{ label: "Modifier", primary: true, onClick: () => categoryForm(c) }] : [] });
+  }
+});
+
+const locationsView = listView({
+  key: "locations", module: "referentials", searchPlaceholder: "Rechercher un emplacement…",
+  primary: { label: "Nouvel emplacement", open: () => locationForm() },
+  rows: () => S.locations.map((l) => ({ ...l, __src: l, count: S.equipments.filter((e) => e.locationId === l.id).length })),
+  search: (r) => [r.name, r.city, r.kind].join(" "),
+  cols: [
+    { k: "name", label: "Emplacement", cls: "cell-name" },
+    { k: "kind", label: "Type" },
+    { k: "city", label: "Ville" },
+    { k: "count", label: "Équipements", cls: "num" }
+  ],
+  empty: { title: "Aucun emplacement.", text: "Un emplacement représente un stock, un site, un atelier ou un prestataire." },
+  detail: (l) => {
+    const count = S.equipments.filter((e) => e.locationId === l.id).length;
+    openDrawer({ title: l.name, sub: l.kind, body: `${facts([["Ville", l.city || "—"], ["Équipements localisés", String(count)]])}`, actions: mayWrite("referentials") ? [{ label: "Modifier", primary: true, onClick: () => locationForm(l) }] : [] });
+  }
+});
+/* ============================================================
+   Affectations
+   ============================================================ */
+const assignmentForm = (prefill = {}) => {
+  const freeEq = S.equipments.filter((e) => e.status === "DISPONIBLE" || e.id === prefill.equipmentId);
+  const freeKits = S.kits.filter((k) => k.status === "DISPONIBLE");
+  const objectOptions = [
+    ...(freeEq.length ? [{ group: "Équipements", items: freeEq.map((e) => ({ v: "eq:" + e.id, l: `${e.code} — ${e.label}` })) }] : []),
+    ...(freeKits.length ? [{ group: "Kits", items: freeKits.map((k) => ({ v: "kit:" + k.id, l: `${k.code} — ${k.name}` })) }] : [])
+  ];
+  const flat = objectOptions.flatMap((g) => g.items);
+  if (!flat.length) return toast("Aucun équipement ou kit disponible à affecter.");
+  const benOptions = [
+    ...(S.teams.length ? [{ group: "Équipes", items: S.teams.map((t) => ({ v: "team:" + t.id, l: t.name })) }] : []),
+    ...(S.members.length ? [{ group: "Personnes", items: S.members.map((m) => ({ v: "member:" + m.id, l: m.name })) }] : [])
+  ];
+  const benFlat = benOptions.flatMap((g) => g.items);
+  if (!benFlat.length) return toast("Créez d’abord une équipe ou une personne.");
+
+  openForm({
+    title: "Nouvelle affectation", sub: "Un objet ne peut être affecté qu’à un seul bénéficiaire à la fois.",
+    submit: "Affecter",
+    fields: [
+      { name: "object", label: "Objet à affecter", type: "select", required: true, full: true, value: prefill.equipmentId ? "eq:" + prefill.equipmentId : flat[0].v,
+        options: objectOptions.flatMap((g) => g.items.map((i) => i)) },
+      { name: "beneficiary", label: "Bénéficiaire", type: "select", required: true, full: true, options: benFlat },
+      { name: "since", label: "Date d’affectation", type: "date", value: today(), required: true }
+    ],
+    onSubmit: (d) => {
+      const [kind, id] = d.object.split(":");
+      const [bkind, bid] = d.beneficiary.split(":");
+      const eq = kind === "eq" ? byId(S.equipments, id) : null;
+      const kit = kind === "kit" ? byId(S.kits, id) : null;
+      if (eq && assigneeOf(eq.id)) return "Cet équipement est déjà affecté.";
+      if (eq) eq.status = "AFFECTE";
+      if (kit) kit.status = "AFFECTE";
+      const ref = "AFF-" + new Date().getFullYear() + "-" + String(S.assignments.length + 1).padStart(3, "0");
+      S.assignments.push({ id: ref, ref, equipmentId: eq?.id || null, kitId: kit?.id || null, teamId: bkind === "team" ? bid : null, memberId: bkind === "member" ? bid : null, since: d.since, status: "ACTIVE" });
+      S.movements.push({ id: "MOV-" + (S.movements.length + 1), ref: "MOV-" + new Date().getFullYear() + "-" + String(S.movements.length + 42).padStart(4, "0"), date: d.since, type: "AFFECTATION", equipmentId: eq?.id || null, fromId: eq?.locationId || kit?.locationId, toId: null });
+      logAudit("Affectation créée", ref);
+      toast("Affectation enregistrée.");
+      render();
+    }
+  });
+};
+
+const closeAssignment = (a) => {
+  a.status = "CLOTUREE";
+  const eq = byId(S.equipments, a.equipmentId);
+  const kit = byId(S.kits, a.kitId);
+  if (eq) eq.status = "DISPONIBLE";
+  if (kit) kit.status = "DISPONIBLE";
+  logAudit("Affectation clôturée", a.ref);
+  toast("Affectation clôturée. L’objet redevient disponible.");
+  closeDrawer(); render();
+};
+
+const assignmentsView = listView({
+  key: "assignments", module: "assignments", searchPlaceholder: "Rechercher une affectation…",
+  primary: { label: "Nouvelle affectation", open: () => assignmentForm() },
+  filters: [{ k: "status", label: "Statut", options: () => [{ v: "ACTIVE", l: "En cours" }, { v: "RETOUR EN COURS", l: "Retour en cours" }, { v: "CLOTUREE", l: "Clôturée" }] }],
+  rows: () => S.assignments.map((a) => ({
+    ...a, __src: a,
+    objectLabel: a.equipmentId ? (byId(S.equipments, a.equipmentId)?.label || a.equipmentId) : (byId(S.kits, a.kitId)?.name || a.kitId),
+    benLabel: a.teamId ? teamName(a.teamId) : memberName(a.memberId)
+  })),
+  search: (r) => [r.ref, r.objectLabel, r.benLabel].join(" "),
+  cols: [
+    { k: "objectLabel", label: "Objet", render: (r) => `<div class="cell-name">${esc(r.objectLabel)}</div><div class="cell-sub">${esc(r.ref)}</div>` },
+    { k: "benLabel", label: "Bénéficiaire" },
+    { k: "since", label: "Depuis", render: (r) => esc(fmtDate(r.since)) },
+    { k: "status", label: "Statut", render: (r) => st(r.status, { ACTIVE: ["En cours", "ok"], "RETOUR EN COURS": ["Retour en cours", "warn"], CLOTUREE: ["Clôturée", ""] }) }
+  ],
+  empty: { title: "Aucune affectation.", text: "Affectez un équipement ou un kit à une équipe ou à une personne pour suivre qui le détient." },
+  detail: (a) => {
+    const objectLabel = a.equipmentId ? (byId(S.equipments, a.equipmentId)?.label || a.equipmentId) : (byId(S.kits, a.kitId)?.name || a.kitId);
+    const benLabel = a.teamId ? teamName(a.teamId) : memberName(a.memberId);
+    openDrawer({
+      title: objectLabel, sub: a.ref,
+      body: `${facts([["Bénéficiaire", benLabel], ["Depuis", fmtDate(a.since)], ["Statut", raw(st(a.status, { ACTIVE: ["En cours", "ok"], "RETOUR EN COURS": ["Retour en cours", "warn"], CLOTUREE: ["Clôturée", ""] }))], ["Type", a.equipmentId ? "Équipement" : "Kit"]])}`,
+      actions: mayWrite("assignments") && a.status === "ACTIVE" ? [{ label: "Clôturer l’affectation", primary: true, onClick: () => closeAssignment(a) }] : []
+    });
+  }
+});
+
+/* ============================================================
+   Mouvements
+   ============================================================ */
+const movementForm = () => {
+  if (!S.equipments.length) return toast("Enregistrez d’abord un équipement.");
+  openForm({
+    title: "Enregistrer un mouvement", sub: "Le déplacement physique d’un équipement.",
+    fields: [
+      { name: "equipmentId", label: "Équipement", type: "select", required: true, full: true, options: S.equipments.map((e) => ({ v: e.id, l: `${e.code} — ${e.label}` })) },
+      { name: "type", label: "Type", type: "select", value: "TRANSFERT", options: ["TRANSFERT", "RETOUR", "DÉPART", "MAINTENANCE", "RÉFORME"] },
+      { name: "date", label: "Date", type: "date", value: today(), required: true },
+      { name: "fromId", label: "Depuis", type: "select", value: "", options: [{ v: "", l: "—" }, ...S.locations.map((l) => ({ v: l.id, l: l.name }))] },
+      { name: "toId", label: "Vers", type: "select", value: "", options: [{ v: "", l: "—" }, ...S.locations.map((l) => ({ v: l.id, l: l.name }))] }
+    ],
+    onSubmit: (d) => {
+      const eq = byId(S.equipments, d.equipmentId);
+      S.movements.push({ id: "MOV-" + (S.movements.length + 1), ref: "MOV-" + new Date().getFullYear() + "-" + String(S.movements.length + 42).padStart(4, "0"), ...d, equipmentId: eq.id });
+      if (d.toId) eq.locationId = d.toId;
+      if (d.type === "RÉFORME") { eq.status = "RETIRE"; eq.condition = "HORS_SERVICE"; }
+      logAudit("Mouvement enregistré", eq.code);
+      toast("Mouvement enregistré. Localisation mise à jour.");
+      render();
+    }
+  });
+};
+
+const movementsView = listView({
+  key: "movements", module: "movements", searchPlaceholder: "Rechercher un mouvement…",
+  primary: { label: "Nouveau mouvement", open: () => movementForm() },
+  rows: () => S.movements.map((m) => ({ ...m, __src: m, eqLabel: byId(S.equipments, m.equipmentId)?.label || "—" })),
+  search: (r) => [r.ref, r.type, r.eqLabel].join(" "),
+  cols: [
+    { k: "date", label: "Date", render: (r) => esc(fmtDate(r.date)) },
+    { k: "type", label: "Type" },
+    { k: "eqLabel", label: "Objet" },
+    { k: "fromId", label: "Trajet", render: (r) => `${esc(locName(r.fromId))} → ${esc(locName(r.toId))}` }
+  ],
+  empty: { title: "Aucun mouvement enregistré.", text: "Les mouvements retracent les déplacements physiques du matériel." },
+  detail: (m) => openDrawer({ title: byId(S.equipments, m.equipmentId)?.label || m.equipmentId, sub: `${m.ref} · ${fmtDate(m.date)}`, body: facts([["Type", m.type], ["Depuis", locName(m.fromId)], ["Vers", locName(m.toId)]]) })
+});
+
+/* ============================================================
+   Manifestes, exclusions, départs, réceptions
+   ============================================================ */
+const manifestForm = () => {
+  if (!S.kits.length) return toast("Créez d’abord un kit à expédier.");
+  openForm({
+    title: "Nouveau manifeste", sub: "Les composants du kit seront repris comme lignes d’expédition.",
+    fields: [
+      { name: "kitId", label: "Kit", type: "select", required: true, full: true, options: S.kits.map((k) => ({ v: k.id, l: `${k.code} — ${k.name}` })) },
+      { name: "fromId", label: "Depuis", type: "select", required: true, options: S.locations.map((l) => ({ v: l.id, l: l.name })) },
+      { name: "toId", label: "Vers", type: "select", required: true, options: S.locations.map((l) => ({ v: l.id, l: l.name })) }
+    ],
+    onSubmit: (d) => {
+      const kit = byId(S.kits, d.kitId);
+      const ref = "MAN-" + new Date().getFullYear() + "-" + String(S.manifests.length + 1).padStart(3, "0");
+      S.manifests.push({ id: ref, ref, kitId: kit.id, fromId: d.fromId, toId: d.toId, status: "BROUILLON", lines: kit.components.map((id) => ({ equipmentId: id, included: true })) });
+      logAudit("Manifeste créé", ref);
+      toast("Manifeste créé en brouillon.");
+      render();
+    }
+  });
+};
+
+const sealManifest = (m) => {
+  const included = m.lines.filter((l) => l.included);
+  if (m.status !== "BROUILLON") return toast("Seul un manifeste en brouillon peut être scellé.");
+  if (!included.length) return toast("Impossible de sceller : aucune ligne incluse.");
+  m.status = "SCELLÉ";
+  m.sealedAt = today();
+  m.sealRef = "SC-" + new Date().getFullYear() + "-" + String(S.manifests.filter((x) => x.sealedAt).length + 41).padStart(3, "0");
+  logAudit("Manifeste scellé", m.ref);
+  toast("Manifeste scellé. Son contenu est désormais figé.");
+  closeDrawer(); render();
+};
+
+const excludeLine = (m, line) => {
+  if (m.status !== "BROUILLON") return toast("Le manifeste est scellé : les exclusions ne sont plus modifiables.");
+  openForm({
+    title: "Exclure un composant", sub: `${m.ref} · contenu figé au scellement`,
+    submit: "Exclure",
+    fields: [
+      { name: "reason", label: "Motif de l’exclusion", type: "select", required: true, full: true, options: ["Indisponible", "En maintenance", "Non conforme", "Autre"] },
+      { name: "note", label: "Précision", full: true }
+    ],
+    onSubmit: (d) => {
+      line.included = false;
+      line.exclusion = d.reason;
+      logAudit("Composant exclu", m.ref);
+      toast("Composant exclu du manifeste.");
+      closeDrawer(); render();
+    }
+  });
+};
+
+const declareDeparture = (m) => {
+  if (m.status !== "SCELLÉ") return toast("Le manifeste doit être scellé avant le départ.");
+  if (S.departures.some((d) => d.manifestId === m.id)) return toast("Un départ est déjà enregistré pour ce manifeste.");
+  const ref = "DEP-" + new Date().getFullYear() + "-" + String(S.departures.length + 1).padStart(3, "0");
+  S.departures.push({ id: ref, ref, manifestId: m.id, date: today(), sealRef: m.sealRef, status: "A_DÉPART" });
+  m.status = "EN_TRANSIT";
+  m.lines.filter((l) => l.included).forEach((l) => {
+    const eq = byId(S.equipments, l.equipmentId);
+    if (eq) { eq.status = "EN_TRANSIT"; eq.presence = "PRESENT"; }
+  });
+  logAudit("Départ déclaré", ref);
+  toast("Départ déclaré. Le manifeste est en transit.");
+  closeDrawer(); render();
+};
+
+const receiveManifest = (m) => {
+  if (!["SCELLÉ", "EN_TRANSIT"].includes(m.status)) return toast("Ce manifeste ne peut plus être réceptionné.");
+  if (!S.departures.some((d) => d.manifestId === m.id)) return toast("Impossible de réceptionner sans départ enregistré.");
+  const inc = m.lines.filter((l) => l.included);
+  if (!inc.length) return toast("Aucune ligne à réceptionner.");
+  openForm({
+    title: "Enregistrer la réception", sub: `${m.ref} · constatez chaque composant expédié.`, submit: "Enregistrer la réception",
+    fields: inc.map((l) => ({
+      name: "l_" + l.equipmentId, label: byId(S.equipments, l.equipmentId)?.label || l.equipmentId,
+      type: "select", value: "REÇU", options: ["REÇU", "ABSENT", "REFUSÉ"], full: true
+    })),
+    onSubmit: (d) => {
+      const lines = inc.map((l) => ({ equipmentId: l.equipmentId, result: d["l_" + l.equipmentId] }));
+      const reserve = lines.some((l) => l.result !== "REÇU");
+      const ref = "RCP-" + new Date().getFullYear() + "-" + String(S.receptions.length + 1).padStart(3, "0");
+      S.receptions.push({ id: ref, ref, manifestId: m.id, date: today(), result: reserve ? "REÇU AVEC RÉSERVE" : "REÇU CONFORME", lines });
+      m.status = "RÉCEPTIONNÉ";
+      S.departures.filter((x) => x.manifestId === m.id).forEach((x) => (x.status = "RÉCEPTIONNÉ"));
+      const kit = byId(S.kits, m.kitId);
+      if (kit) kit.locationId = m.toId;
+      lines.forEach((l) => {
+        const eq = byId(S.equipments, l.equipmentId);
+        if (!eq) return;
+        if (l.result === "REÇU") { eq.locationId = m.toId; eq.presence = "PRESENT"; eq.status = "DANS_KIT"; }
+        else {
+          eq.presence = "NON_LOCALISE"; eq.status = "EN_TRANSIT";
+          const dref = "LIT-" + new Date().getFullYear() + "-" + String(S.disputes.length + 1).padStart(3, "0");
+          S.disputes.push({ id: dref, ref: dref, equipmentId: eq.id, reason: `Constat ${l.result} à la réception ${ref}`, priority: "HAUTE", status: "OUVERT", openedAt: today(), decision: "" });
+        }
+      });
+      logAudit("Réception enregistrée", ref);
+      toast(reserve ? "Réception enregistrée avec réserve. Un litige a été ouvert." : "Réception enregistrée. Les statuts sont à jour.");
+      closeDrawer(); render();
+    }
+  });
+};
+
+const excludeComponentForm = (m) => {
+  const inc = m.lines.filter((l) => l.included);
+  if (!inc.length) return toast("Aucun composant inclus.");
+  openForm({
+    title: "Exclure un composant", sub: `${m.ref} · contenu figé au scellement`, submit: "Exclure",
+    fields: [
+      { name: "equipmentId", label: "Composant", type: "select", required: true, full: true, options: inc.map((l) => ({ v: l.equipmentId, l: `${byId(S.equipments, l.equipmentId)?.code || l.equipmentId} — ${byId(S.equipments, l.equipmentId)?.label || ""}` })) },
+      { name: "reason", label: "Motif de l’exclusion", type: "select", required: true, full: true, options: ["Indisponible", "En maintenance", "Non conforme", "Autre"] },
+      { name: "note", label: "Précision", full: true }
+    ],
+    onSubmit: (d) => {
+      const line = m.lines.find((l) => l.included && l.equipmentId === d.equipmentId);
+      if (!line) return "Composant introuvable.";
+      line.included = false;
+      line.exclusion = d.reason + (d.note ? " — " + d.note : "");
+      logAudit("Composant exclu", m.ref);
+      toast("Composant exclu du manifeste.");
+      closeDrawer(); render();
+    }
+  });
+};
+
+const manifestDetail = (m) => {
+  const inc = m.lines.filter((l) => l.included);
+  const statusMap = { BROUILLON: ["Brouillon", ""], SCELLÉ: ["Scellé", "ok"], EN_TRANSIT: ["En transit", "warn"], RÉCEPTIONNÉ: ["Réceptionné", "ok"] };
+  openDrawer({
+    title: m.ref, sub: `${byId(S.kits, m.kitId)?.name || "Kit"} · ${locName(m.fromId)} → ${locName(m.toId)}`,
+    body: `${facts([["Statut", raw(st(m.status, statusMap))], ["Scellé le", m.sealedAt ? fmtDate(m.sealedAt) : "—"], ["Numéro de scellé", m.sealRef || "—"], ["Lignes incluses", `${inc.length} / ${m.lines.length}`]])}
+      ${moreBlock("Contenu du manifeste", `<ul class="list">${m.lines.map((l) => `<li><span class="what">${esc(byId(S.equipments, l.equipmentId)?.label || l.equipmentId)}</span><span class="st ${l.included ? "ok" : ""}">${l.included ? "Inclus" : "Exclu"}</span></li>`).join("")}</ul>`, true)}
+      ${moreBlock("Circuit de l’expédition", `<ul class="list"><li><span class="what">Brouillon</span><span class="st ok">fait</span></li><li><span class="what">Scellement</span><span class="st ${m.sealedAt ? "ok" : ""}">${m.sealedAt ? "fait" : "à venir"}</span></li><li><span class="what">Départ</span><span class="st ${S.departures.some((d) => d.manifestId === m.id) ? "ok" : ""}">${S.departures.some((d) => d.manifestId === m.id) ? "fait" : "à venir"}</span></li><li><span class="what">Réception</span><span class="st ${m.status === "RÉCEPTIONNÉ" ? "ok" : ""}">${m.status === "RÉCEPTIONNÉ" ? "fait" : "à venir"}</span></li></ul>`)}`,
+    actions: mayWrite("manifests") ? [
+      ...(m.status === "BROUILLON" ? [{ label: "Sceller", primary: true, onClick: () => sealManifest(m) }] : []),
+      ...(m.status === "SCELLÉ" ? [{ label: "Déclarer le départ", primary: true, onClick: () => declareDeparture(m) }] : []),
+      ...(["SCELLÉ", "EN_TRANSIT"].includes(m.status) ? [{ label: "Enregistrer la réception", primary: true, onClick: () => receiveManifest(m) }] : []),
+      ...(m.status === "BROUILLON" && inc.length ? [{ label: "Exclure un composant", onClick: () => excludeComponentForm(m) }] : [])
+    ] : []
+  });
+};
+
+const manifestsView = listView({
+  key: "manifests", module: "manifests", searchPlaceholder: "Rechercher un manifeste…",
+  primary: { label: "Nouveau manifeste", open: () => manifestForm() },
+  filters: [{ k: "status", label: "Statut", options: () => [{ v: "BROUILLON", l: "Brouillon" }, { v: "SCELLÉ", l: "Scellé" }, { v: "EN_TRANSIT", l: "En transit" }, { v: "RÉCEPTIONNÉ", l: "Réceptionné" }] }],
+  rows: () => S.manifests.map((m) => ({ ...m, __src: m, kitLabel: byId(S.kits, m.kitId)?.name || "—" })),
+  search: (r) => [r.ref, r.kitLabel].join(" "),
+  cols: [
+    { k: "ref", label: "Manifeste", render: (r) => `<span class="ref">${esc(r.ref)}</span>` },
+    { k: "kitLabel", label: "Kit" },
+    { k: "toId", label: "Destination", render: (r) => esc(locName(r.toId)) },
+    { k: "status", label: "Statut", render: (r) => st(r.status, { BROUILLON: ["Brouillon", ""], SCELLÉ: ["Scellé", "ok"], EN_TRANSIT: ["En transit", "warn"], RÉCEPTIONNÉ: ["Réceptionné", "ok"] }) }
+  ],
+  empty: { title: "Aucun manifeste.", text: "Un manifeste fige le contenu d’une expédition avant son départ." },
+  detail: manifestDetail
+});
+/* --- Exclusions --- */
+const exclusionsView = listView({
+  key: "exclusions", module: "exclusions", searchPlaceholder: "Rechercher une exclusion…",
+  rows: () => S.manifests.flatMap((m) => m.lines.filter((l) => !l.included).map((l, i) => ({
+    id: m.ref + "-" + i, manifest: m.ref, manifestId: m.id, equipmentId: l.equipmentId,
+    label: byId(S.equipments, l.equipmentId)?.label || l.equipmentId, reason: l.exclusion || "—", sealed: m.status !== "BROUILLON"
+  }))),
+  search: (r) => [r.manifest, r.label, r.reason].join(" "),
+  cols: [
+    { k: "manifest", label: "Manifeste", cls: "ref", render: (r) => `<span class="ref">${esc(r.manifest)}</span>` },
+    { k: "label", label: "Composant exclu" },
+    { k: "reason", label: "Motif" },
+    { k: "sealed", label: "État", render: (r) => st(r.sealed ? "FIGÉE" : "MODIFIABLE", { FIGÉE: ["Figée", ""], MODIFIABLE: ["Modifiable", "warn"] }) }
+  ],
+  empty: { title: "Aucune exclusion.", text: "Les exclusions apparaissent ici lorsqu’un composant est retiré d’un manifeste." },
+  detail: (r) => openDrawer({ title: r.label, sub: `${r.manifest} · exclusion`, body: facts([["Manifeste", r.manifest], ["Motif", r.reason], ["État", r.sealed ? "Figée après scellement" : "Modifiable avant scellement"]]) })
+});
+
+/* --- Départs --- */
+const departuresView = listView({
+  key: "departures", module: "departures", searchPlaceholder: "Rechercher un départ…",
+  rows: () => S.departures.map((d) => ({ ...d, __src: d, man: d.manifestId })),
+  search: (r) => [r.ref, r.sealRef, r.man].join(" "),
+  cols: [
+    { k: "ref", label: "Départ", cls: "ref", render: (r) => `<span class="ref">${esc(r.ref)}</span>` },
+    { k: "man", label: "Manifeste" },
+    { k: "date", label: "Date", render: (r) => esc(fmtDate(r.date)) },
+    { k: "status", label: "Statut", render: (r) => st(r.status, { A_DÉPART: ["À départ", "warn"], RÉCEPTIONNÉ: ["Réceptionné", "ok"] }) }
+  ],
+  empty: { title: "Aucun départ enregistré.", text: "Le départ est déclaré sur le quai, une fois le manifeste scellé." },
+  detail: (d) => openDrawer({ title: d.ref, sub: "Départ physique", body: facts([["Manifeste", d.manifestId], ["Date", fmtDate(d.date)], ["Scellé", d.sealRef], ["Statut", raw(st(d.status, { A_DÉPART: ["À départ", "warn"], RÉCEPTIONNÉ: ["Réceptionné", "ok"] }))]]) })
+});
+
+/* --- Réceptions --- */
+const receptionsView = listView({
+  key: "receptions", module: "receptions", searchPlaceholder: "Rechercher une réception…",
+  rows: () => S.receptions.map((r) => ({ ...r, __src: r, man: r.manifestId, ok: r.lines.filter((l) => l.result === "REÇU").length, total: r.lines.length })),
+  search: (r) => [r.ref, r.man, r.result].join(" "),
+  cols: [
+    { k: "ref", label: "Réception", cls: "ref", render: (r) => `<span class="ref">${esc(r.ref)}</span>` },
+    { k: "date", label: "Date", render: (r) => esc(fmtDate(r.date)) },
+    { k: "ok", label: "Constats", render: (r) => `${r.ok} / ${r.total} reçus` },
+    { k: "result", label: "Résultat", render: (r) => `<span class="st ${r.result.includes("RÉSERVE") ? "warn" : "ok"}">${esc(r.result)}</span>` }
+  ],
+  empty: { title: "Aucune réception.", text: "La réception se fait depuis un manifeste envoyé, composant par composant." },
+  detail: (r) => {
+    const ok = r.lines.filter((l) => l.result === "REÇU").length;
+    const total = r.lines.length;
+    openDrawer({
+      title: r.ref, sub: `Manifeste ${r.manifestId} · ${fmtDate(r.date)}`,
+      body: `${facts([["Résultat", r.result], ["Composants reçus", `${ok} / ${total}`]])}
+        ${moreBlock("Constats par composant", `<ul class="list">${r.lines.map((l) => `<li><span class="what">${esc(byId(S.equipments, l.equipmentId)?.label || l.equipmentId)}</span><span class="st ${l.result === "REÇU" ? "ok" : "bad"}">${esc(l.result)}</span></li>`).join("")}</ul>`, true)}
+        <div class="row-note">Un constat est définitif : toute correction passe par un nouvel événement.</div>`
+    });
+  }
+});
+
+/* ============================================================
+   Retours et résolutions
+   ============================================================ */
+const returnForm = () => {
+  const active = S.assignments.filter((a) => a.status === "ACTIVE");
+  if (!active.length) return toast("Aucune affectation en cours à retourner.");
+  openForm({
+    title: "Ouvrir un retour", sub: "Le retour constate la remise physique du matériel.",
+    fields: [
+      { name: "assignmentId", label: "Affectation", type: "select", required: true, full: true,
+        options: active.map((a) => ({ v: a.id, l: `${a.ref} — ${a.equipmentId ? byId(S.equipments, a.equipmentId)?.label : byId(S.kits, a.kitId)?.name}` })) },
+      { name: "date", label: "Date du retour", type: "date", value: today(), required: true }
+    ],
+    onSubmit: (d) => {
+      const a = byId(S.assignments, d.assignmentId);
+      if (!a) return "Affectation introuvable.";
+      if (S.returns.some((r) => r.assignmentId === a.id && r.status !== "CLÔTURÉ")) return "Un retour est déjà ouvert pour cette affectation.";
+      const comps = a.kitId ? (byId(S.kits, a.kitId)?.components || []) : [a.equipmentId];
+      if (!comps.length) return "Cet objet n’a aucun composant à retourner.";
+      const ref = "RET-" + new Date().getFullYear() + "-" + String(S.returns.length + 1).padStart(3, "0");
+      S.returns.push({ id: ref, ref, assignmentId: a.id, date: d.date, status: "EN COURS", lines: comps.map((id) => ({ equipmentId: id, result: "RETOURNÉ" })) });
+      a.status = "RETOUR EN COURS";
+      logAudit("Retour ouvert", ref);
+      toast("Retour ouvert.");
+      render();
+    }
+  });
+};
+
+const returnState = (r) => {
+  const total = r.lines.length;
+  const resolved = r.lines.filter((l) => S.resolutions.some((x) => x.returnId === r.id && x.equipmentId === l.equipmentId && x.status === "RÉSOLU")).length;
+  return { total, resolved, complete: resolved >= total };
+};
+
+const resolveComponent = (r, line) => {
+  openForm({
+    title: "Résoudre un composant", sub: `${r.ref} · ${byId(S.equipments, line.equipmentId)?.label || line.equipmentId}`, submit: "Enregistrer la résolution",
+    fields: [
+      { name: "type", label: "Issue", type: "select", required: true, full: true, options: ["RETOUR PHYSIQUE", "RÉGULARISATION", "RÉFORME"] },
+      { name: "justification", label: "Justification", type: "textarea", full: true, help: "Obligatoire en cas de réforme." }
+    ],
+    onSubmit: (d) => {
+      if (d.type === "RÉFORME" && !d.justification) return "Une réforme doit être justifiée.";
+      if (S.resolutions.some((x) => x.returnId === r.id && x.equipmentId === line.equipmentId && x.status === "RÉSOLU")) return "Ce composant a déjà une résolution définitive.";
+      const ref = "RES-" + new Date().getFullYear() + "-" + String(S.resolutions.length + 1).padStart(3, "0");
+      S.resolutions.push({ id: ref, ref, returnId: r.id, returnRef: r.ref, equipmentId: line.equipmentId, type: d.type, justification: d.justification, status: "RÉSOLU", date: today() });
+      const eq = byId(S.equipments, line.equipmentId);
+      if (eq) {
+        if (d.type === "RÉFORME") { eq.status = "RETIRE"; eq.condition = "HORS_SERVICE"; }
+        else { eq.status = "DISPONIBLE"; eq.presence = "PRESENT"; }
+      }
+      logAudit("Composant résolu", ref);
+      toast("Résolution enregistrée.");
+      closeDrawer(); render();
+    }
+  });
+};
+
+const closeReturn = (r) => {
+  const s = returnState(r);
+  if (!s.complete) return toast(`Clôture impossible : ${s.total - s.resolved} composant(s) sans résolution.`);
+  r.status = "CLÔTURÉ";
+  const a = byId(S.assignments, r.assignmentId);
+  if (a) { a.status = "CLOTUREE"; const kit = byId(S.kits, a.kitId); if (kit) kit.status = "DISPONIBLE"; }
+  logAudit("Retour clôturé", r.ref);
+  toast("Retour clôturé.");
+  closeDrawer(); render();
+};
+
+const returnDetail = (r) => {
+  const s = returnState(r);
+  openDrawer({
+    title: r.ref, sub: `Affectation ${r.assignmentId} · ${fmtDate(r.date)}`,
+    body: `${facts([["Statut", raw(st(r.status, { "EN COURS": ["En cours", "warn"], CLÔTURÉ: ["Clôturé", "ok"] }))], ["Composants résolus", `${s.resolved} / ${s.total}`]])}
+      ${moreBlock("Composants du retour", `<ul class="list">${r.lines.map((l) => {
+        const res = S.resolutions.find((x) => x.returnId === r.id && x.equipmentId === l.equipmentId && x.status === "RÉSOLU");
+        return `<li><span class="what">${esc(byId(S.equipments, l.equipmentId)?.label || l.equipmentId)}</span><span class="st ${res ? "ok" : "warn"}">${res ? esc(res.type) : "à résoudre"}</span></li>`;
+      }).join("")}</ul>`, true)}
+      ${!s.complete ? `<div class="row-note warn">La clôture reste bloquée tant que chaque composant n’a pas reçu d’issue définitive.</div>` : ""}`,
+    actions: mayWrite("returns") ? [
+      ...r.lines.filter((l) => !S.resolutions.some((x) => x.returnId === r.id && x.equipmentId === l.equipmentId && x.status === "RÉSOLU"))
+        .map((l) => ({ label: "Résoudre : " + (byId(S.equipments, l.equipmentId)?.label || l.equipmentId), primary: true, onClick: () => resolveComponent(r, l) })),
+      ...(r.status !== "CLÔTURÉ" ? [{ label: "Clôturer le retour", onClick: () => closeReturn(r) }] : [])
+    ] : []
+  });
+};
+
+const returnsView = listView({
+  key: "returns", module: "returns", searchPlaceholder: "Rechercher un retour…",
+  primary: { label: "Ouvrir un retour", open: () => returnForm() },
+  rows: () => S.returns.map((r) => ({ ...r, __src: r, st: returnState(r) })),
+  search: (r) => r.ref,
+  cols: [
+    { k: "ref", label: "Retour", cls: "ref", render: (r) => `<span class="ref">${esc(r.ref)}</span>` },
+    { k: "date", label: "Date", render: (r) => esc(fmtDate(r.date)) },
+    { k: "st", label: "Avancement", render: (r) => `${r.st.resolved} / ${r.st.total}` },
+    { k: "status", label: "Statut", render: (r) => st(r.status, { "EN COURS": ["En cours", "warn"], CLÔTURÉ: ["Clôturé", "ok"] }) }
+  ],
+  empty: { title: "Aucun retour.", text: "Ouvrez un retour lorsqu’un équipement ou un kit affecté revient." },
+  detail: returnDetail
+});
+
+const resolutionsView = listView({
+  key: "resolutions", module: "resolutions", searchPlaceholder: "Rechercher une résolution…",
+  rows: () => S.resolutions.map((r) => ({ ...r, __src: r, eqLabel: byId(S.equipments, r.equipmentId)?.label || r.equipmentId })),
+  search: (r) => [r.ref, r.eqLabel, r.type].join(" "),
+  cols: [
+    { k: "ref", label: "Résolution", cls: "ref", render: (r) => `<span class="ref">${esc(r.ref)}</span>` },
+    { k: "eqLabel", label: "Composant" },
+    { k: "type", label: "Issue" },
+    { k: "status", label: "Statut", render: (r) => st(r.status, { RÉSOLU: ["Résolu", "ok"] }) }
+  ],
+  empty: { title: "Aucune résolution.", text: "Les résolutions sont créées depuis un retour ouvert." },
+  detail: (r) => openDrawer({ title: r.eqLabel, sub: `${r.ref} · retour ${r.returnRef}`, body: `${facts([["Issue", r.type], ["Date", fmtDate(r.date)], ["Statut", raw(st(r.status, { RÉSOLU: ["Résolu", "ok"] }))]])}${r.justification ? `<div class="row-note">${esc(r.justification)}</div>` : ""}` })
+});
+/* ============================================================
+   Litiges
+   ============================================================ */
+const disputeForm = () => {
+  if (!S.equipments.length) return toast("Enregistrez d’abord un équipement.");
+  openForm({
+    title: "Ouvrir un litige", sub: "Signalez un désaccord sur un constat.",
+    fields: [
+      { name: "equipmentId", label: "Équipement concerné", type: "select", required: true, full: true, options: S.equipments.map((e) => ({ v: e.id, l: `${e.code} — ${e.label}` })) },
+      { name: "reason", label: "Motif", value: "", required: true, full: true },
+      { name: "priority", label: "Priorité", type: "select", value: "NORMALE", options: ["BASSE", "NORMALE", "HAUTE"] }
+    ],
+    onSubmit: (d) => {
+      if (S.disputes.some((x) => x.equipmentId === d.equipmentId && x.status !== "CLOTURE")) return "Un litige est déjà ouvert sur cet équipement.";
+      const ref = "LIT-" + new Date().getFullYear() + "-" + String(S.disputes.length + 1).padStart(3, "0");
+      S.disputes.push({ id: ref, ref, ...d, status: "OUVERT", openedAt: today(), decision: "" });
+      logAudit("Litige ouvert", ref);
+      toast("Litige ouvert.");
+      render();
+    }
+  });
+};
+
+const closeDispute = (d) => openForm({
+  title: "Clôturer le litige", sub: d.ref, submit: "Clôturer",
+  fields: [{ name: "decision", label: "Décision retenue", type: "textarea", required: true, full: true }],
+  onSubmit: (v) => {
+    if (!v.decision) return "La décision est obligatoire pour clôturer.";
+    d.status = "CLOTURE";
+    d.decision = v.decision;
+    d.closedAt = today();
+    logAudit("Litige clôturé", d.ref);
+    toast("Litige clôturé. Il sort de la file des litiges ouverts.");
+    closeDrawer(); render();
+  }
+});
+
+const disputesView = listView({
+  key: "disputes", module: "disputes", searchPlaceholder: "Rechercher un litige…",
+  primary: { label: "Ouvrir un litige", open: () => disputeForm() },
+  filters: [{ k: "status", label: "Statut", options: () => [{ v: "OUVERT", l: "Ouvert" }, { v: "CLOTURE", l: "Clôturé" }] }],
+  rows: () => S.disputes.map((d) => ({ ...d, __src: d, eqLabel: byId(S.equipments, d.equipmentId)?.label || d.equipmentId })),
+  search: (r) => [r.ref, r.eqLabel, r.reason].join(" "),
+  cols: [
+    { k: "ref", label: "Litige", cls: "ref", render: (r) => `<span class="ref">${esc(r.ref)}</span>` },
+    { k: "eqLabel", label: "Équipement" },
+    { k: "reason", label: "Motif" },
+    { k: "priority", label: "Priorité", render: (r) => `<span class="st ${r.priority === "HAUTE" ? "bad" : r.priority === "NORMALE" ? "warn" : ""}">${esc(r.priority)}</span>` },
+    { k: "status", label: "Statut", render: (r) => st(r.status, { OUVERT: ["Ouvert", "warn"], CLOTURE: ["Clôturé", "ok"] }) }
+  ],
+  empty: { title: "Aucun litige.", text: "Un litige naît d’un constat contesté, à la réception ou au retour." },
+  detail: (d) => openDrawer({
+    title: d.ref, sub: byId(S.equipments, d.equipmentId)?.label || d.equipmentId,
+    body: `${facts([["Motif", d.reason], ["Priorité", d.priority], ["Ouvert le", fmtDate(d.openedAt)], ["Statut", raw(st(d.status, { OUVERT: ["Ouvert", "warn"], CLOTURE: ["Clôturé", "ok"] }))]])}
+      ${d.decision ? moreBlock("Décision de clôture", `<div class="row-note">${esc(d.decision)}</div>`, true) : `<div class="row-note warn">Aucune décision enregistrée : la clôture est bloquée.</div>`}`,
+    actions: mayWrite("disputes") && d.status !== "CLOTURE" ? [{ label: "Clôturer le litige", primary: true, onClick: () => closeDispute(d) }] : []
+  })
+});
+
+/* ============================================================
+   Maintenances
+   ============================================================ */
+const maintenanceForm = () => {
+  if (!S.equipments.length) return toast("Enregistrez d’abord un équipement.");
+  openForm({
+    title: "Ouvrir une maintenance", sub: "L’équipement passera en maintenance.",
+    fields: [
+      { name: "equipmentId", label: "Équipement", type: "select", required: true, full: true, options: S.equipments.map((e) => ({ v: e.id, l: `${e.code} — ${e.label}` })) },
+      { name: "provider", label: "Intervenant", value: "Atelier interne", required: true },
+      { name: "date", label: "Date d’ouverture", type: "date", value: today(), required: true }
+    ],
+    onSubmit: (d) => {
+      const eq = byId(S.equipments, d.equipmentId);
+      const ref = "MNT-" + new Date().getFullYear() + "-" + String(S.maintenances.length + 1).padStart(3, "0");
+      S.maintenances.push({ id: ref, ref, equipmentId: eq.id, provider: d.provider, status: "EN COURS", openedAt: d.date });
+      eq.status = "EN_MAINTENANCE";
+      logAudit("Maintenance ouverte", ref);
+      toast("Maintenance ouverte. L’équipement est indisponible.");
+      render();
+    }
+  });
+};
+
+const closeMaintenance = (m) => {
+  m.status = "CLÔTURÉ";
+  m.closedAt = today();
+  const eq = byId(S.equipments, m.equipmentId);
+  if (eq && eq.status === "EN_MAINTENANCE") { eq.status = "DISPONIBLE"; }
+  logAudit("Maintenance clôturée", m.ref);
+  toast("Maintenance clôturée. L’équipement redevient disponible.");
+  closeDrawer(); render();
+};
+
+const maintenancesView = listView({
+  key: "maintenances", module: "maintenances", searchPlaceholder: "Rechercher une maintenance…",
+  primary: { label: "Ouvrir une maintenance", open: () => maintenanceForm() },
+  filters: [{ k: "status", label: "Statut", options: () => [{ v: "EN COURS", l: "En cours" }, { v: "CLÔTURÉ", l: "Clôturée" }] }],
+  rows: () => S.maintenances.map((m) => ({ ...m, __src: m, eqLabel: byId(S.equipments, m.equipmentId)?.label || m.equipmentId })),
+  search: (r) => [r.ref, r.eqLabel, r.provider].join(" "),
+  cols: [
+    { k: "ref", label: "Ordre", cls: "ref", render: (r) => `<span class="ref">${esc(r.ref)}</span>` },
+    { k: "eqLabel", label: "Matériel" },
+    { k: "provider", label: "Intervenant" },
+    { k: "status", label: "Statut", render: (r) => st(r.status, { "EN COURS": ["En cours", "warn"], CLÔTURÉ: ["Clôturée", "ok"] }) }
+  ],
+  empty: { title: "Aucune maintenance.", text: "Ouvrez un ordre lorsqu’un équipement doit être réparé." },
+  detail: (m) => openDrawer({
+    title: m.ref, sub: byId(S.equipments, m.equipmentId)?.label || m.equipmentId,
+    body: facts([["Intervenant", m.provider], ["Ouvert le", fmtDate(m.openedAt)], ["Statut", raw(st(m.status, { "EN COURS": ["En cours", "warn"], CLÔTURÉ: ["Clôturée", "ok"] }))]]),
+    actions: mayWrite("maintenances") && m.status !== "CLÔTURÉ" ? [{ label: "Clôturer", primary: true, onClick: () => closeMaintenance(m) }] : []
+  })
+});
+
+/* ============================================================
+   Consommables
+   ============================================================ */
+const consumableForm = () => openForm({
+  title: "Nouveau consommable",
+  fields: [
+    { name: "name", label: "Désignation", required: true, full: true },
+    { name: "qty", label: "Quantité initiale", type: "number", value: "0" },
+    { name: "threshold", label: "Seuil d’alerte", type: "number", value: "0" },
+    { name: "unit", label: "Unité", value: "unités" }
+  ],
+  onSubmit: (d) => {
+    const id = "CON-" + String(S.consumables.length + 1).padStart(2, "0");
+    S.consumables.push({ id, code: id, name: d.name, qty: Math.max(0, +d.qty || 0), threshold: Math.max(0, +d.threshold || 0), unit: d.unit || "unités" });
+    logAudit("Consommable créé", id);
+    toast("Consommable enregistré.");
+    render();
+  }
+});
+
+const stockMovement = (c) => openForm({
+  title: "Mouvement de stock", sub: `${c.name} · stock actuel : ${c.qty} ${c.unit}`, submit: "Enregistrer",
+  fields: [
+    { name: "kind", label: "Sens", type: "select", required: true, options: ["ENTRÉE", "SORTIE"], full: true },
+    { name: "qty", label: "Quantité", type: "number", value: "1", required: true }
+  ],
+  onSubmit: (d) => {
+    const q = Math.abs(parseInt(d.qty, 10) || 0);
+    if (!q) return "La quantité doit être supérieure à zéro.";
+    if (d.kind === "SORTIE" && q > c.qty) return `Stock insuffisant : ${c.qty} ${c.unit} disponibles.`;
+    c.qty += d.kind === "ENTRÉE" ? q : -q;
+    S.consumableMovements.unshift({ id: "CM-" + (S.consumableMovements.length + 1), date: today(), consumableId: c.id, kind: d.kind, qty: q });
+    logAudit("Mouvement de consommable", c.name);
+    toast(`Stock mis à jour : ${c.qty} ${c.unit}.`);
+    closeDrawer(); render();
+  }
+});
+
+const consumablesView = listView({
+  key: "consumables", module: "consumables", searchPlaceholder: "Rechercher un consommable…",
+  primary: { label: "Nouveau consommable", open: () => consumableForm() },
+  rows: () => S.consumables.map((c) => ({ ...c, __src: c, state: stockState(c) })),
+  search: (r) => r.name,
+  cols: [
+    { k: "name", label: "Consommable", cls: "cell-name" },
+    { k: "qty", label: "Stock", render: (r) => `${r.qty} ${esc(r.unit)}` },
+    { k: "threshold", label: "Seuil" },
+    { k: "state", label: "État", render: (r) => `<span class="st ${r.state === "Disponible" ? "ok" : r.state === "Rupture" ? "bad" : "warn"}">${esc(r.state)}</span>` }
+  ],
+  empty: { title: "Aucun consommable.", text: "Suivez ici les stocks non sérialisés : câbles, cartouches, formulaires." },
+  detail: (c) => openDrawer({
+    title: c.name, sub: `Stock : ${c.qty} ${c.unit}`,
+    body: `${facts([["Seuil d’alerte", `${c.threshold} ${c.unit}`], ["État", stockState(c)]])}
+      ${moreBlock("Derniers mouvements", (() => {
+        const ms = S.consumableMovements.filter((m) => m.consumableId === c.id).slice(0, 5);
+        return ms.length ? `<ul class="list">${ms.map((m) => `<li><span class="when">${esc(fmtDate(m.date))}</span><span class="what">${esc(m.kind)} · ${m.qty} ${esc(c.unit)}</span></li>`).join("")}</ul>` : `<div class="empty-inline">Aucun mouvement.</div>`;
+      })(), true)}`,
+    actions: mayWrite("consumables") ? [{ label: "Mouvement de stock", primary: true, onClick: () => stockMovement(c) }] : []
+  })
+});
+
+/* ============================================================
+   Inventaires
+   ============================================================ */
+const inventoryForm = () => openForm({
+  title: "Nouvelle campagne d’inventaire", sub: "Les équipements du périmètre seront repris comme lignes de relevé.",
+  fields: [
+    { name: "scope", label: "Périmètre", type: "select", required: true, full: true,
+      options: [{ v: "", l: "Tout le parc" }, ...S.locations.map((l) => ({ v: l.id, l: l.name }))] }
+  ],
+  onSubmit: (d) => {
+    const scopeLabel = d.scope ? locName(d.scope) : "Tout le parc";
+    const target = S.equipments.filter((e) => !d.scope || e.locationId === d.scope);
+    if (!target.length) return "Aucun équipement dans ce périmètre.";
+    const ref = "INV-" + new Date().getFullYear() + "-" + String(S.inventories.length + 1).padStart(2, "0");
+    S.inventories.push({ id: ref, ref, scope: scopeLabel, status: "EN COURS", date: today(), lines: target.map((e) => ({ equipmentId: e.id, result: "TROUVÉ" })) });
+    logAudit("Inventaire ouvert", ref);
+    toast("Campagne ouverte. Les lignes de relevé sont prêtes.");
+    render();
+  }
+});
+
+const inventoryState = (inv) => ({
+  total: inv.lines.length,
+  found: inv.lines.filter((l) => l.result === "TROUVÉ").length,
+  gaps: inv.lines.filter((l) => l.result !== "TROUVÉ").length
+});
+
+const inventoryLineResultForm = (inv) => {
+  if (!inv.lines.length) return toast("Aucune ligne à relever.");
+  openForm({
+    title: "Relever un constat", sub: inv.ref, submit: "Enregistrer",
+    fields: [
+      { name: "equipmentId", label: "Équipement", type: "select", required: true, full: true, options: inv.lines.map((l) => ({ v: l.equipmentId, l: `${byId(S.equipments, l.equipmentId)?.label || l.equipmentId} — ${l.result}` })) },
+      { name: "result", label: "Constat", type: "select", required: true, full: true, options: ["TROUVÉ", "ÉCART", "NON TROUVÉ"] }
+    ],
+    onSubmit: (d) => {
+      const line = inv.lines.find((l) => l.equipmentId === d.equipmentId);
+      if (!line) return "Ligne introuvable.";
+      line.result = d.result;
+      logAudit("Relevé d’inventaire", inv.ref);
+      toast("Constat enregistré.");
+      closeDrawer(); render();
+    }
+  });
+};
+
+const inventoryDetail = (inv) => {
+  const s = inventoryState(inv);
+  openDrawer({
+    title: inv.ref, sub: `${inv.scope} · ${fmtDate(inv.date)}`,
+    body: `${facts([["Statut", raw(st(inv.status, { "EN COURS": ["En cours", "warn"], CLÔTURÉE: ["Clôturée", "ok"] }))], ["Relevés", String(s.total)], ["Trouvés", String(s.found)], ["Écarts", String(s.gaps)]])}
+      ${moreBlock("Relevés", `<ul class="list">${inv.lines.map((l) => `<li><span class="what">${esc(byId(S.equipments, l.equipmentId)?.label || l.equipmentId)}</span><span class="st ${l.result === "TROUVÉ" ? "ok" : "warn"}">${esc(l.result)}</span></li>`).join("")}</ul>`, true)}`,
+    actions: mayWrite("inventories") && inv.status !== "CLÔTURÉE" ? [
+      { label: "Relever un constat", primary: true, onClick: () => inventoryLineResultForm(inv) },
+      { label: "Clôturer la campagne", onClick: () => { inv.status = "CLÔTURÉE"; inv.closedAt = today(); logAudit("Inventaire clôturé", inv.ref); toast("Campagne clôturée."); closeDrawer(); render(); } }
+    ] : []
+  });
+};
+
+const inventoriesView = listView({
+  key: "inventories", module: "inventories", searchPlaceholder: "Rechercher une campagne…",
+  primary: { label: "Nouvelle campagne", open: () => inventoryForm() },
+  rows: () => S.inventories.map((i) => ({ ...i, __src: i, s: inventoryState(i) })),
+  search: (r) => [r.ref, r.scope].join(" "),
+  cols: [
+    { k: "ref", label: "Campagne", cls: "ref", render: (r) => `<span class="ref">${esc(r.ref)}</span>` },
+    { k: "scope", label: "Périmètre" },
+    { k: "date", label: "Date", render: (r) => esc(fmtDate(r.date)) },
+    { k: "s", label: "Écarts", render: (r) => `${r.s.gaps} / ${r.s.total}` },
+    { k: "status", label: "Statut", render: (r) => st(r.status, { "EN COURS": ["En cours", "warn"], CLÔTURÉE: ["Clôturée", "ok"] }) }
+  ],
+  empty: { title: "Aucun inventaire.", text: "Une campagne compare le parc enregistré au parc réellement présent." },
+  detail: inventoryDetail
+});
+/* ============================================================
+   Équipes et personnes
+   ============================================================ */
+const teamForm = (existing) => openForm({
+  title: existing ? "Modifier l’équipe" : "Nouvelle équipe",
+  fields: [
+    { name: "name", label: "Nom de l’équipe", value: existing?.name || "", required: true, full: true },
+    { name: "lead", label: "Responsable", value: existing?.lead || "" },
+    { name: "siteId", label: "Site de rattachement", type: "select", value: existing?.siteId || "", options: [{ v: "", l: "—" }, ...S.locations.map((l) => ({ v: l.id, l: l.name }))] }
+  ],
+  onSubmit: (d) => {
+    if (existing) Object.assign(existing, d); else S.teams.push({ id: "TEAM-" + String(S.teams.length + 1).padStart(2, "0"), ...d, memberIds: [] });
+    logAudit(existing ? "Équipe modifiée" : "Équipe créée", d.name);
+    toast("Équipe enregistrée."); closeDrawer(); render();
+  }
+});
+
+const memberForm = (existing) => openForm({
+  title: existing ? "Modifier la personne" : "Nouvelle personne",
+  fields: [
+    { name: "name", label: "Nom", value: existing?.name || "", required: true, full: true },
+    { name: "role", label: "Fonction", value: existing?.role || "" },
+    { name: "teamId", label: "Équipe", type: "select", value: existing?.teamId || "", options: [{ v: "", l: "—" }, ...S.teams.map((t) => ({ v: t.id, l: t.name }))] }
+  ],
+  onSubmit: (d) => {
+    if (existing) Object.assign(existing, d); else S.members.push({ id: "M-" + String(S.members.length + 1).padStart(2, "0"), ...d });
+    toast("Personne enregistrée."); closeDrawer(); render();
+  }
+});
+
+const teamsView = listView({
+  key: "teams", module: "teams", searchPlaceholder: "Rechercher une équipe…",
+  primary: { label: "Nouvelle équipe", open: () => teamForm() },
+  rows: () => S.teams.map((t) => ({ ...t, __src: t, count: S.members.filter((m) => m.teamId === t.id).length, site: locName(t.siteId) })),
+  search: (r) => [r.name, r.lead].join(" "),
+  cols: [
+    { k: "name", label: "Équipe", cls: "cell-name" },
+    { k: "lead", label: "Responsable" },
+    { k: "site", label: "Site" },
+    { k: "count", label: "Personnes", cls: "num" }
+  ],
+  empty: { title: "Aucune équipe.", text: "Les équipes servent de bénéficiaires pour les affectations." },
+  detail: (t) => openDrawer({
+    title: t.name, sub: t.lead ? `Responsable : ${t.lead}` : "Équipe",
+    body: `${facts([["Site", locName(t.siteId)], ["Personnes", String(S.members.filter((m) => m.teamId === t.id).length)]])}${moreBlock("Membres", S.members.filter((m) => m.teamId === t.id).length ? `<ul class="list">${S.members.filter((m) => m.teamId === t.id).map((m) => `<li><span class="what">${esc(m.name)}</span><span class="cell-sub">${esc(m.role || "")}</span></li>`).join("")}</ul>` : `<div class="empty-inline">Aucune personne rattachée.</div>`, true)}`,
+    actions: mayWrite("teams") ? [{ label: "Modifier", primary: true, onClick: () => teamForm(t) }] : []
+  })
+});
+
+const membersView = listView({
+  key: "members", module: "teams", searchPlaceholder: "Rechercher une personne…",
+  primary: { label: "Nouvelle personne", open: () => memberForm() },
+  rows: () => S.members.map((m) => ({ ...m, __src: m, team: teamName(m.teamId) })),
+  search: (r) => [r.name, r.role, r.team].join(" "),
+  cols: [
+    { k: "name", label: "Nom", cls: "cell-name" },
+    { k: "role", label: "Fonction" },
+    { k: "team", label: "Équipe" }
+  ],
+  empty: { title: "Aucune personne enregistrée.", text: "Ajoutez les personnes que vous pourrez affecter comme bénéficiaires." },
+  detail: (m) => openDrawer({ title: m.name, sub: m.role || "Personne", body: facts([["Équipe", teamName(m.teamId)]]) })
+});
+
+/* ============================================================
+   Utilisateurs et permissions
+   ============================================================ */
+const ROLES = ["ADMINISTRATEUR", "GESTIONNAIRE", "MAGASINIER", "TECHNICIEN", "LECTEUR"];
+const ROLE_MATRIX = [
+  ["Équipements, kits, modèles", "É", "É", "L", "L", "L"],
+  ["Affectations", "É", "É", "L", "L", "L"],
+  ["Mouvements", "É", "É", "É", "L", "L"],
+  ["Manifestes (préparation)", "É", "É", "É", "L", "L"],
+  ["Exclusions", "É", "É", "L", "L", "L"],
+  ["Départs", "É", "É", "É", "—", "L"],
+  ["Réceptions", "É", "É", "É", "É", "L"],
+  ["Retours", "É", "É", "É", "L", "L"],
+  ["Résolutions", "É", "É", "—", "É", "L"],
+  ["Litiges", "É", "É", "—", "L", "L"],
+  ["Maintenances", "É", "É", "—", "É", "L"],
+  ["Consommables", "É", "É", "É", "L", "L"],
+  ["Inventaires", "É", "É", "É", "L", "L"],
+  ["Journal d’audit", "L", "L", "—", "—", "L"],
+  ["Utilisateurs et rôles", "É", "—", "—", "—", "—"],
+  ["Paramètres", "É", "—", "—", "—", "—"]
+];
+const rolesMatrix = () => `<section class="panel"><div class="panel-body flush">
+  <table class="matrix"><thead><tr><th>Module</th>${ROLES.map((r) => `<th>${esc(r.slice(0, 9))}.</th>`).join("")}</tr></thead>
+  <tbody>${ROLE_MATRIX.map((row) => `<tr><td>${esc(row[0])}</td>${row.slice(1).map((p) => `<td><span class="p ${p === "É" ? "w" : p === "—" ? "n" : ""}">${p}</span></td>`).join("")}</tr>`).join("")}</tbody></table>
+</div></section>
+<div class="row-note">É = écriture · L = lecture · — = aucun accès. Le rôle effectif vient de la session serveur, jamais du navigateur. Les actions sensibles (scellement, clôture de litige, réexport) sont contrôlées séparément.</div>`;
+
+const userForm = (existing) => openForm({
+  title: existing ? "Modifier l’utilisateur" : "Nouvel utilisateur",
+  fields: [
+    { name: "name", label: "Nom complet", value: existing?.name || "", required: true, full: true },
+    { name: "login", label: "Identifiant", value: existing?.login || "", required: true },
+    { name: "role", label: "Rôle", type: "select", value: existing?.role || "LECTEUR", options: ROLES },
+    { name: "status", label: "Statut", type: "select", value: existing?.status || "ACTIF", options: ["ACTIF", "INACTIF"], more: true }
+  ],
+  onSubmit: (d) => {
+    if (existing) {
+      const admins = S.users.filter((u) => u.role === "ADMINISTRATEUR" && u.status === "ACTIF");
+      if (existing.role === "ADMINISTRATEUR" && (d.role !== "ADMINISTRATEUR" || d.status !== "ACTIF") && admins.length <= 1) {
+        return "Impossible : c’est le dernier administrateur actif.";
+      }
+      Object.assign(existing, d);
+      logAudit("Utilisateur modifié", existing.login);
+    } else {
+      if (S.users.some((u) => u.login === d.login)) return "Cet identifiant est déjà utilisé.";
+      S.users.push({ id: "U-" + String(S.users.length + 1).padStart(2, "0"), ...d });
+      logAudit("Utilisateur créé", d.login);
+    }
+    toast("Utilisateur enregistré."); closeDrawer(); render();
+  }
+});
+
+const usersView = listView({
+  key: "users", module: "access", searchPlaceholder: "Rechercher un utilisateur…",
+  primary: { label: "Nouvel utilisateur", open: () => userForm() },
+  filters: [{ k: "role", label: "Rôle", options: () => ROLES.map((r) => ({ v: r, l: r })) }],
+  rows: () => S.users.slice(),
+  search: (r) => [r.name, r.login, r.role].join(" "),
+  cols: [
+    { k: "name", label: "Nom", cls: "cell-name" },
+    { k: "login", label: "Identifiant", cls: "ref" },
+    { k: "role", label: "Rôle" },
+    { k: "status", label: "Statut", render: (r) => st(r.status, { ACTIF: ["Actif", "ok"], INACTIF: ["Inactif", ""] }) }
+  ],
+  empty: { title: "Aucun utilisateur.", text: "Seul le compte administrateur existe sur une installation neuve." },
+  detail: (u) => openDrawer({
+    title: u.name, sub: u.login,
+    body: facts([["Rôle", u.role], ["Statut", raw(st(u.status, { ACTIF: ["Actif", "ok"], INACTIF: ["Inactif", ""] }))]]),
+    actions: mayWrite("access") ? [{ label: "Modifier", primary: true, onClick: () => userForm(u) }] : []
+  })
+});
+
+/* ============================================================
+   Journal d’audit
+   ============================================================ */
+const auditView = listView({
+  key: "audit", module: "audit", searchPlaceholder: "Rechercher une action…",
+  rows: () => S.audit.slice(),
+  search: (r) => [r.action, r.target, r.actor].join(" "),
+  cols: [
+    { k: "at", label: "Date", render: (r) => esc(new Date(r.at).toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })) },
+    { k: "action", label: "Action" },
+    { k: "target", label: "Objet", cls: "ref" },
+    { k: "actor", label: "Auteur" }
+  ],
+  empty: { title: "Journal vide.", text: "Les actions s’enregistrent automatiquement, en lecture seule." },
+  detail: (a) => openDrawer({ title: a.action, sub: a.target, body: facts([["Auteur", a.actor], ["Date", new Date(a.at).toLocaleString("fr-FR")]]) })
+});
+
+/* ============================================================
+   Paramètres
+   ============================================================ */
+const settingsView = () => `<section class="panel" style="margin-bottom:22px"><div class="panel-head"><h2>Instance</h2></div><div class="panel-body">${facts([
+  ["Application", "ATOS INVENTORY"], ["Version", "Prototype v2"],
+  ["Stockage", "SQLite local"], ["Connexion à la base de production", "Aucune"],
+  ["Mode démonstration", demoOn ? "Activé" : "Désactivé"], ["Utilisateur", "Ama Kossi"]
+])}</div></section>
+<section class="panel" style="margin-bottom:22px"><div class="panel-head"><h2>Données</h2></div><div class="panel-body">
+  <p style="margin:0 0 6px;color:var(--muted);font-size:13px">L’application démarre avec un inventaire vide. Aucune donnée n’est préchargée en dehors du mode démonstration, qui reste isolé.</p>
+  <p style="margin:0;color:var(--faint);font-size:12.5px">Sauvegarde recommandée : <span class="ref">VACUUM INTO</span> sur une base arrêtée, puis vérification par <span class="ref">PRAGMA integrity_check</span>. Une copie du seul fichier <span class="ref">.db</span> ne suffit pas en mode WAL.</p>
+</div></section>
+<section class="panel"><div class="panel-head"><h2>Aide</h2></div><div class="panel-body">
+  <p style="margin:0 0 4px;font-size:13px">Rôles : ADMINISTRATEUR, GESTIONNAIRE, MAGASINIER, TECHNICIEN, LECTEUR.</p>
+  <p style="margin:0;font-size:12.5px;color:var(--faint)">Le rôle affiché dans la barre supérieure est une simulation d’interface. Les contrôles réels sont appliqués par le serveur.</p>
+</div></section>`;
+/* ============================================================
+   Tableau de bord : 4 indicateurs, puis l’essentiel
+   ============================================================ */
+const dashboardView = () => {
+  if (!S.equipments.length) {
+    return {
+      html: `<section class="panel"><div class="panel-body">${emptyBlock({
+        title: "Aucun équipement enregistré pour le moment.",
+        text: "Votre inventaire est vide : c’est normal sur une installation neuve. Ajoutez votre premier équipement ; les compteurs, les listes et les alertes se rempliront au fur et à mesure de vos saisies."
+      }, { label: "Ajouter un équipement" })}</div></section>
+      <div style="margin-top:14px;text-align:center"><button class="btn-text" id="tryDemo">Voir l’application avec des données de démonstration</button></div>`,
+      mount: (root) => {
+        root.querySelector("[data-empty-cta]")?.addEventListener("click", () => equipmentForm());
+        root.querySelector("#tryDemo")?.addEventListener("click", () => $("#demo").click());
+      }
+    };
+  }
+  const total = S.equipments.length;
+  const available = S.equipments.filter((e) => e.status === "DISPONIBLE").length;
+  const assigned = S.equipments.filter((e) => e.status === "AFFECTE").length;
+  const pending = pendingOps();
+  const alerts = [
+    ...openDisputes().map((d) => ["Litige ouvert", `${d.ref} · ${byId(S.equipments, d.equipmentId)?.label || "équipement"}`, "disputes"]),
+    ...openMaintenances().map((m) => ["Maintenance en cours", `${m.ref} · ${byId(S.equipments, m.equipmentId)?.label || "équipement"}`, "maintenances"]),
+    ...S.consumables.filter((c) => c.qty <= c.threshold).map((c) => ["Stock sous le seuil", `${c.name} — ${c.qty} ${c.unit} restants`, "consumables"]),
+    ...draftManifests().map((m) => ["Manifeste en brouillon", `${m.ref} · à sceller`, "inbound"]),
+    ...S.kits.filter((k) => !kitState(k).complete).map((k) => ["Kit incomplet", `${k.code} — ${kitState(k).present}/${kitState(k).expected || "?"} composants`, "kits"])
+  ];
+  const activity = S.audit.slice(0, 5);
+
+  return {
+    html: `
+      <div class="kpis">
+        <div class="kpi"><div class="lbl">Équipements</div><div class="val">${total}</div><div class="note">au total dans le parc</div></div>
+        <div class="kpi"><div class="lbl">Disponibles</div><div class="val">${available}</div><div class="note">prêts à être affectés</div></div>
+        <div class="kpi"><div class="lbl">Affectés</div><div class="val">${assigned}</div><div class="note">détenus par une équipe</div></div>
+        <div class="kpi"><div class="lbl">Opérations en attente</div><div class="val">${pending}</div><div class="note">à traiter</div></div>
+      </div>
+      <div class="two-col">
+        <section class="panel"><div class="panel-head"><h2>Dernières activités</h2><button class="btn-text" data-goto="audit">Tout voir</button></div>
+          <div class="panel-body">${activity.length ? `<ul class="list">${activity.map((a) => `<li><span class="when">${esc(new Date(a.at).toLocaleDateString("fr-FR", { day: "2-digit", month: "short" }))}</span><span class="what">${esc(a.action)} · <span class="ref">${esc(a.target)}</span></span></li>`).join("")}</ul>` : `<div class="empty-inline">Aucune activité enregistrée pour le moment.</div>`}</div>
+        </section>
+        <section class="panel"><div class="panel-head"><h2>À traiter</h2><span class="cell-sub">${alerts.length} point(s)</span></div>
+          <div class="panel-body">${alerts.length ? `<ul class="list">${alerts.slice(0, 6).map(([t, d, key]) => `<li><span class="what"><b>${esc(t)}</b><br><span class="cell-sub">${esc(d)}</span></span><button class="btn-text" data-goto="${key}">Voir</button></li>`).join("")}</ul>` : `<div class="empty-inline">Aucune alerte : tout est à jour.</div>`}</div>
+        </section>
+      </div>`,
+    mount: (root) => {
+      root.querySelectorAll("[data-goto]").forEach((b) => (b.onclick = () => go(b.dataset.goto)));
+    }
+  };
+};
+
+/* ============================================================
+   Rapports : les graphiques vivent ici, pas sur le tableau de bord
+   ============================================================ */
+const exportCsv = (filename, header, rows) => {
+  const csv = [header, ...rows].map((r) => r.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(";")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+  a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(a.href);
+  toast("Export généré.");
+};
+
+const bars = (items) => {
+  const max = Math.max(1, ...items.map((i) => i[1]));
+  return `<div class="bars">${items.map(([label, count]) => `<div class="bar-row"><span>${esc(label)}</span><span class="bar-track"><span class="bar-fill" style="width:${Math.round((count / max) * 100)}%"></span></span><span class="bar-num">${count}</span></div>`).join("")}</div>`;
+};
+
+const reportsView = () => {
+  if (!S.equipments.length) {
+    return `<section class="panel"><div class="panel-body">${emptyBlock({ title: "Aucune donnée à analyser.", text: "Les rapports se construisent à partir des équipements et des opérations enregistrés." })}</div></section>`;
+  }
+  const byStatus = eqStatusChoices.map((s) => [STATUS[s][0], S.equipments.filter((e) => e.status === s).length]).filter((x) => x[1] > 0);
+  const byCat = S.categories.map((c) => [c.name, S.equipments.filter((e) => e.categoryId === c.id).length]).filter((x) => x[1] > 0);
+  const kitsState = [
+    ["Kits complets", S.kits.filter((k) => kitState(k).complete).length],
+    ["Kits incomplets", S.kits.filter((k) => !kitState(k).complete && k.modelId).length]
+  ];
+  return {
+    html: `
+      <div class="two-col" style="margin-bottom:22px">
+        <section class="panel"><div class="panel-head"><h2>Répartition par statut</h2></div><div class="panel-body">${bars(byStatus)}</div></section>
+        <section class="panel"><div class="panel-head"><h2>Répartition par catégorie</h2></div><div class="panel-body">${bars(byCat.length ? byCat : [["Aucune catégorie", 0]])}</div></section>
+      </div>
+      <div class="two-col">
+        <section class="panel"><div class="panel-head"><h2>Composition des kits</h2></div><div class="panel-body">${bars(kitsState)}</div></section>
+        <section class="panel"><div class="panel-head"><h2>Exports</h2></div><div class="panel-body">
+          <p style="margin:0 0 14px;font-size:12.8px;color:var(--muted)">Les exports reprennent uniquement les données enregistrées dans l’application.</p>
+          <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+            <button class="btn btn-quiet btn-sm" id="exp-eq">Équipements (CSV)</button>
+            <button class="btn btn-quiet btn-sm" id="exp-kits">Kits (CSV)</button>
+            <button class="btn btn-quiet btn-sm" id="exp-mv">Mouvements (CSV)</button>
+          </div>
+        </div></section>
+      </div>`,
+    mount: (root) => {
+      root.querySelector("#exp-eq").onclick = () => exportCsv("equipements.csv", ["Code", "Désignation", "Catégorie", "Emplacement", "Statut"],
+        S.equipments.map((e) => [e.code, e.label, catName(e.categoryId), locName(e.locationId), STATUS[e.status]?.[0] || e.status]));
+      root.querySelector("#exp-kits").onclick = () => exportCsv("kits.csv", ["Code", "Nom", "Modèle", "Composants", "Attendus"],
+        S.kits.map((k) => [k.code, k.name, byId(S.models, k.modelId)?.name || "", kitState(k).present, kitState(k).expected]));
+      root.querySelector("#exp-mv").onclick = () => exportCsv("mouvements.csv", ["Référence", "Date", "Type", "Objet"],
+        S.movements.map((m) => [m.ref, m.date, m.type, byId(S.equipments, m.equipmentId)?.label || ""]));
+    }
+  };
+};
+
+/* ============================================================
+   Routage — 25 écrans, 16 entrées de navigation
+   ============================================================ */
+const VIEWS = {
+  dashboard: dashboardView,
+  reports: reportsView,
+  equipments: equipmentsView,
+  kits: kitsView,
+  models: modelsView,
+  referentials: tabsView("referentials", [
+    { id: "categories", label: "Catégories", view: () => categoriesView },
+    { id: "locations", label: "Emplacements", view: () => locationsView }
+  ]),
+  assignments: assignmentsView,
+  movements: movementsView,
+  inbound: tabsView("inbound", [
+    { id: "manifests", label: "Manifestes", view: () => manifestsView },
+    { id: "exclusions", label: "Exclusions", view: () => exclusionsView },
+    { id: "departures", label: "Départs", view: () => departuresView },
+    { id: "receptions", label: "Réceptions", view: () => receptionsView }
+  ]),
+  returns: tabsView("returnsTab", [
+    { id: "returns", label: "Retours", view: () => returnsView },
+    { id: "resolutions", label: "Résolutions", view: () => resolutionsView }
+  ]),
+  disputes: disputesView,
+  maintenances: maintenancesView,
+  consumables: consumablesView,
+  inventories: inventoriesView,
+  teams: tabsView("teamsTab", [
+    { id: "teams", label: "Équipes", view: () => teamsView },
+    { id: "members", label: "Personnes", view: () => membersView }
+  ]),
+  access: tabsView("access", [
+    { id: "users", label: "Utilisateurs", view: () => usersView },
+    { id: "roles", label: "Rôles et permissions", view: () => ({ html: rolesMatrix() }) }
+  ]),
+  audit: auditView,
+  settings: { html: () => settingsView() }
+};
+
+const content = $("#content");
+
+function render() {
+  const def = VIEWS[current] || VIEWS.dashboard;
+  const v = typeof def === "function" ? def() : def;
+  const html = typeof v.html === "function" ? v.html() : v.html;
+  content.innerHTML = html;
+  if (v.mount) v.mount(content);
+  $("#title").textContent = TITLES[current][0];
+  $("#subtitle").textContent = TITLES[current][1];
+  $("#sideFoot").textContent = demoOn ? "Mode démonstration · données fictives" : "Installation neuve · inventaire vide";
+  document.title = "ATOS INVENTORY · " + TITLES[current][0];
+}
+
+function go(key) {
+  current = VIEWS[key] ? key : "dashboard";
+  openGroup = GROUP_OF[current];
+  buildNav();
+  render();
+  window.scrollTo({ top: 0 });
+  $("#sidebar").classList.remove("on");
+}
+
+/* ============================================================
+   Démarrage
+   ============================================================ */
+$("#role").onchange = () => {
+  $("#roleLabel").textContent = ROLE_LABEL[$("#role").value] || "";
+  render();
+};
+$("#demo").onchange = (ev) => {
+  const next = ev.target.checked;
+  if (!next && demoOn && (S.equipments.length || S.kits.length || S.assignments.length || S.movements.length)) {
+    if (!window.confirm("Désactiver le mode démonstration effacera les données de démonstration et reviendra à l’inventaire vide. Continuer ?")) {
+      ev.target.checked = true; return;
+    }
+  }
+  demoOn = next;
+  S = demoOn ? buildDemo() : emptyStore();
+  Object.keys(listState).forEach((k) => delete listState[k]);
+  Object.keys(tabState).forEach((k) => delete tabState[k]);
+  render();
+  toast(demoOn ? "Mode démonstration activé : données fictives." : "Mode démonstration désactivé : retour à l’inventaire vide.");
+};
+$("#drawerClose").onclick = closeDrawer;
+$("#scrim").onclick = closeDrawer;
+$("#modalClose").onclick = closeModal;
+$("#modal").onclick = (ev) => { if (ev.target.id === "modal") closeModal(); };
+$("#hamburger").onclick = () => $("#sidebar").classList.toggle("on");
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") { closeModal(); closeDrawer(); $("#sidebar").classList.remove("on"); } });
+document.addEventListener("click", (ev) => {
+  const sb = $("#sidebar");
+  if (!sb.classList.contains("on")) return;
+  if (sb.contains(ev.target) || ev.target === $("#hamburger") || $("#hamburger").contains(ev.target)) return;
+  sb.classList.remove("on");
+});
+
+buildNav();
+render();
+</script>
+</body>
+</html>

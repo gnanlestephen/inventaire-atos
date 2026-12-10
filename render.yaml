@@ -1,0 +1,25 @@
+# Blueprint Render : application Node + disque persistant pour la base SQLite.
+# Le disque ($7/mois, offre Starter) garde la base entre deux déploiements.
+services:
+  - type: web
+    name: inventaire-atos
+    runtime: node
+    plan: starter
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.12.0
+      - key: HOST
+        value: 0.0.0.0
+      - key: INVENTORY_B3_DB
+        value: /var/data/inventaire.db
+      # Domaine du front Vercel (ex. https://inventaire-atos.vercel.app), vide si le front
+      # n'est pas utilisé. Plusieurs valeurs séparées par des virgules.
+      - key: TRUSTED_ORIGINS
+        sync: false
+    disk:
+      name: inventaire-data
+      mountPath: /var/data
+      sizeGB: 1

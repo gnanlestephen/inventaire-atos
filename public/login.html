@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Connexion — ATOS INVENTORY</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/login.css?v=b4.0" />
+  </head>
+  <body>
+    <main class="login-shell">
+      <section class="brand-panel">
+        <div class="brand-top">
+          <span class="brand-mark">A</span>
+          <div><strong>ATOS INVENTORY</strong><span>Parc &amp; logistique</span></div>
+        </div>
+        <div class="brand-copy">
+          <p class="eyebrow">Atos Togo</p>
+          <h1>Inventaire du parc IT</h1>
+          <p class="lead">Parc, kits, mouvements, retours, maintenance et consommables. Chaque action est contrôlée par le serveur et tracée.</p>
+        </div>
+        <ul class="features">
+          <li><span aria-hidden="true">◆</span> Accès par rôle : administrateur, gestionnaire, magasinier, technicien, lecteur.</li>
+          <li><span aria-hidden="true">◆</span> Opérations transactionnelles et journal d'audit.</li>
+          <li><span aria-hidden="true">◆</span> Données de recette isolées, jamais la base réelle.</li>
+        </ul>
+        <p class="brand-foot">République Togolaise · Lomé</p>
+      </section>
+
+      <section class="form-panel">
+        <div class="form-card">
+          <p class="eyebrow" id="formEyebrow">Espace sécurisé</p>
+          <h2 id="formTitle">Connexion</h2>
+          <p class="form-lead" id="formLead">Identifiez-vous pour ouvrir l'inventaire.</p>
+
+          <form id="loginForm" novalidate>
+            <label class="field" id="nameField" hidden>
+              <span>Nom affiché</span>
+              <input class="input" name="displayName" autocomplete="name" maxlength="80" placeholder="Prénom Nom" />
+            </label>
+            <label class="field">
+              <span>Identifiant</span>
+              <input class="input" name="username" autocomplete="username" required minlength="3" maxlength="40" placeholder="prenom.nom" autofocus />
+            </label>
+            <label class="field">
+              <span>Mot de passe</span>
+              <input class="input" name="password" type="password" autocomplete="current-password" required minlength="8" placeholder="8 caractères minimum" />
+            </label>
+            <label class="field" id="confirmField" hidden>
+              <span>Confirmer le mot de passe</span>
+              <input class="input" name="confirm" type="password" autocomplete="new-password" minlength="8" />
+            </label>
+
+            <p class="form-error" id="formError" role="alert" hidden></p>
+
+            <button class="btn-submit" id="submitBtn" type="submit">Se connecter</button>
+          </form>
+
+          <p class="form-note" id="formNote">Le premier compte créé devient administrateur.</p>
+        </div>
+        <p class="legal">ATOS INVENTORY — accès réservé aux comptes autorisés.</p>
+      </section>
+    </main>
+
+    <script src="/login.js?v=b4.0" type="module"></script>
+  </body>
+</html>
